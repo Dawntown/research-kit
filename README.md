@@ -16,8 +16,8 @@ Copier template and universal agent/research standards repository for initializi
 ## Initialize a new research project
 
 ```bash
-uvx copier copy /home/xiaocheng/projects/research-kit /home/xiaocheng/projects/<new-project>
-cd /home/xiaocheng/projects/<new-project>
+uvx copier copy https://github.com/Dawntown/research-kit.git /path/to/<new-project>
+cd /path/to/<new-project>
 git init && git add -A && git commit -m "Initialize project from research-kit"
 bash scripts/bootstrap_refs.sh        # clone or symlink ../myplotoolkits into refs/myplotoolkits
 # Optional: initialize Trellis runtime files once
@@ -37,4 +37,4 @@ Copier performs a 3-way Git merge: universal files update cleanly, while `.trell
 
 ## Adopting `research-kit` in an existing repository
 
-Run `uvx copier copy --skip-answered /home/xiaocheng/projects/research-kit .` once inside the existing repo, review the diff, and commit `.copier-answers.yml`. Future updates then use `uvx copier update`.
+Run `uvx copier copy --skip-answered https://github.com/Dawntown/research-kit.git .` once inside the existing repo, review the diff, and commit `.copier-answers.yml`. Future updates then use `uvx copier update`.
