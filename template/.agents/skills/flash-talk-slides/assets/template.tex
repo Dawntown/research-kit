@@ -1,0 +1,297 @@
+% !TeX program = pdflatex
+% !BIB program = biber
+% !BIB options = --input-directory=../../../.. "%DOCFILE%"
+% Flash talk: @@TITLE@@  (@@SHORT@@)
+% Self-contained: produces the full deck on its own, no shared preamble needed.
+% Compile here: pdflatex <deck.tex>; biber <deck>; pdflatex <deck.tex> (twice).
+% Raw materials (paper PDF) live in @@FIGDIR@@ ; panels are rendered on demand.
+% Every paper-derived claim, including paraphrases/translations, needs adjacent
+% Source/Original comments with exact supporting wording and a page/section locator.
+%
+% Timing budget (5-7 min): the "Frame:" markers below carry a stable slug and a
+% clock slot. Their durations must sum to the declared total in the next line.
+% Run the audit: python3 <skill>/scripts/deck_audit.py <deck.tex>
+% Appendix frames are excluded from the talk and exist only for questions.
+%
+% Declared total: 5:40
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{appendixnumberbeamer}
+\usepackage{xcolor}
+\usepackage{xstring}
+\usepackage[most]{tcolorbox}
+\usepackage{pifont}
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  sorting=none,
+  maxbibnames=3,
+  minbibnames=1,
+  giveninits=true,
+  uniquename=init,
+  doi=false,
+  url=false,
+  isbn=false
+]{biblatex}
+\addbibresource{@@BIBFILE@@}
+\usepackage{@@CUHKSTY@@}
+
+\setbeamertemplate{navigation symbols}{}
+\AtBeginSection[]{}
+\AtBeginSubsection[]{}
+
+% --- shared theme colors (kept inline so this file stands alone) ------------
+\definecolor{cuhkpurple}{RGB}{117,15,109}
+\definecolor{cuhkgold}{RGB}{221,163,0}
+\definecolor{myblue}{RGB}{45,111,177}
+\definecolor{mygreen}{RGB}{56,140,70}
+\definecolor{deepred}{rgb}{0.6,0,0}
+\newcommand{\gene}[1]{\textit{#1}}
+
+% --- parameter colouring ----------------------------------------------------
+% \paramp = learned / free parameters (purple); \paramy = quantity estimated
+% (gold). references/notation-and-prose.md tells the author to use these, so
+% they live here rather than being re-invented per deck.
+\newcommand{\paramp}[1]{\textcolor{cuhkpurple}{#1}}
+\newcommand{\paramy}[1]{\textcolor{cuhkgold}{#1}}
+
+% superscript author-year citation, e.g. Smith'24
+\DeclareNameFormat{supcffamily}{\namepartfamily}
+\newcommand{\supcfyear}{}
+\newrobustcmd{\mkbibsupcf}[1]{\textsuperscript{\textcolor{gray}{\scriptsize[#1]}}}
+\DeclareCiteCommand{\supcf}[\mkbibsupcf]
+  {}
+  {\printnames[supcffamily][1-1]{labelname}%
+   \space\iffieldundef{labelyear}{}{\StrGobbleLeft{\thefield{labelyear}}{2}[\supcfyear]'\supcfyear}}
+  {;\space}{}
+\AtEveryBibitem{\clearfield{abstract}\clearfield{annotation}\clearfield{file}\clearfield{keywords}\clearfield{urldate}\clearlist{language}}
+\renewcommand*{\bibfont}{\footnotesize}
+\setbeamertemplate{bibliography item}{}
+
+% --- take-away blocks -------------------------------------------------------
+% goldvertblock  = the take-away message of the page (use on frames that make a
+%                  claim; a pure signpost frame may omit it)
+% bluevertblock  = an assumption, caveat, or secondary point
+% keybox         = the single question a frame answers
+% notebox        = a titled side note
+\newtcolorbox{vertlineblock}[2][]{enhanced,breakable,parbox=false,colback=#1!4,colframe=#1!70!black,
+  colbacktitle=#1!4,coltitle=#1!60!black,titlerule=0mm,boxrule=0pt,
+  leftrule=2.5pt,rightrule=0pt,toprule=0pt,bottomrule=0pt,arc=2pt,
+  left=6mm,right=3mm,top=1.4mm,bottom=1.6mm,fonttitle=\bfseries\sffamily,before upper=\raggedright,title={#2}}
+\newenvironment{goldvertblock}[1][]{\begin{vertlineblock}[cuhkgold]{#1}}{\end{vertlineblock}}
+\newenvironment{bluevertblock}[1][]{\begin{vertlineblock}[myblue]{#1}}{\end{vertlineblock}}
+\newtcolorbox{keybox}[1][Key idea]{enhanced,colback=cuhkpurple!4,colframe=cuhkpurple!70!black,
+  colbacktitle=cuhkpurple!65!black,coltitle=white,boxrule=1pt,arc=3pt,
+  fonttitle=\bfseries,title={#1},left=3mm,right=3mm,top=1.4mm,bottom=1.4mm}
+\newtcolorbox{notebox}[1][Note]{enhanced,breakable,parbox=false,
+  colback=cuhkgold!4,colframe=cuhkgold!55!black,boxrule=1pt,arc=3pt,
+  fonttitle=\bfseries\sffamily,coltitle=cuhkpurple!65!black,
+  title={\textbf{#1}},left=3mm,right=3mm,top=1.4mm,bottom=1.4mm}
+
+% --- figure handling --------------------------------------------------------
+% \figdir points at the folder holding this paper's rendered panel PNGs.
+\newcommand{\figdir}{@@FIGDIR@@}
+% \figph[width]{file}{text}
+%   Shows the panel if it has been cropped into \figdir; otherwise draws a
+%   labelled placeholder box of the right footprint, so layout can be reviewed
+%   before any image work is done.
+%   The third argument is the PLACEHOLDER TEXT -- it is what gets drawn when the
+%   file is missing. When figure captions are switched on it doubles as the
+%   caption, but captions are OFF by default: the audience rarely reads them and
+%   the presenter already knows which panel is on screen.
+\newif\iffigcaption
+\figcaptionfalse
+\newcommand{\showfigcaptions}{\figcaptiontrue}
+\newcommand{\hidefigcaptions}{\figcaptionfalse}
+\newcommand{\figph}[3][width=\linewidth]{%
+  \IfFileExists{\figdir/#2}{%
+    \includegraphics[#1]{\figdir/#2}%
+    \iffigcaption\par\vspace{1pt}{\scriptsize\itshape #3}\fi
+  }{%
+    \fbox{\parbox[c][2.4cm][c]{0.92\linewidth}{\centering\scriptsize
+      \textbf{[PLACEHOLDER]}\\[1pt] \texttt{\detokenize{#2}}\\[2pt] #3}}%
+  }%
+}
+
+%%%%%%%%%%%%%%%%%%%  meta info   %%%%%%%%%%%%%%%%%%%%%
+\author[@@AUTHOR@@]{@@AUTHOR@@}
+\institute[STA, CUHK]{Department of Statistics and Data Science,\\ The Chinese University of Hong Kong}
+\title[@@SHORTTITLE@@]{@@TITLE@@}
+\subtitle{@@SUBTITLE@@}
+\date{\today}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+% Frame: title | 0:00--0:20 | 20 seconds
+\begin{frame}[plain]
+  \titlepage
+  \vfill
+  \begin{figure}\centering
+    \includegraphics[width=0.26\linewidth]{@@LOGO@@}
+  \end{figure}
+\end{frame}
+
+% ===========================================================================
+% FRAME 1 - Big picture. One frame, one claim: what problem, why now, why hard.
+% ===========================================================================
+% Frame: bigpicture | 0:20--1:00 | 40 seconds
+\begin{frame}{@@T_BIGPICTURE@@}
+  % Source: @@citation key or DOI; PDF page / section / paragraph@@
+  % Original: "@@brief exact supporting wording copied from the paper@@"
+  \begin{itemize}
+    \item @@...@@
+  \end{itemize}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@take-away of this page@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% FRAME 2 - Data format. Shapes and semantics, not biology prose.
+% ===========================================================================
+% Frame: data | 1:00--1:40 | 40 seconds
+\begin{frame}{@@T_DATA@@}
+  \begin{columns}
+    \column{0.58\textwidth}
+      \[
+        @@input tensors and their dimensions@@
+      \]
+    \column{0.38\textwidth}
+      \centering\figph{@@figNx.png@@}{@@what this panel shows@@}
+  \end{columns}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@take-away of this page@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% FRAME 3 - Model structure. The core idea, in the fewest equations that
+% still pin it down. Put the architecture figure beside the math.
+% ===========================================================================
+% Frame: model | 1:40--2:30 | 50 seconds
+\begin{frame}{@@T_MODEL@@}
+  \begin{columns}
+    \column{0.6\textwidth}
+      \begin{gather*}
+        @@the one or two equations that carry the idea@@
+      \end{gather*}
+    \column{0.36\textwidth}
+      \centering\figph{@@figNx.png@@}{@@architecture panel@@}
+  \end{columns}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@take-away of this page@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% FRAME 4 - Model output. What is emitted, what shape it has, and how a
+% reader is meant to interpret a single number from it.
+% ===========================================================================
+% Frame: output | 2:30--3:10 | 40 seconds
+\begin{frame}{@@T_OUTPUT@@}
+  \begin{itemize}
+    \item @@...@@
+  \end{itemize}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@take-away of this page@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% FRAME 5 - The biological question this buys you. State the question the
+% way a biologist would ask it, then say what the model answers.
+% ===========================================================================
+% Frame: question | 3:10--3:50 | 40 seconds
+\begin{frame}{@@T_QUESTION@@}
+  \begin{columns}
+    \column{0.55\textwidth}
+      \begin{itemize}
+        \item @@...@@
+      \end{itemize}
+    \column{0.41\textwidth}
+      \centering\figph{@@figNx.png@@}{@@what this panel shows@@}
+  \end{columns}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@take-away of this page@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% FRAME 6 - Key results. Pick the one or two panels that decide the paper.
+% Resist listing every benchmark; the appendix is where breadth lives.
+% ===========================================================================
+% Frame: results | 3:50--4:50 | 60 seconds
+\begin{frame}{@@T_RESULTS@@}
+  % Source: @@citation key or DOI; PDF page / Results paragraph / figure panel@@
+  % Original: "@@brief exact supporting wording copied from the paper@@"
+  \centering\figph[width=0.88\linewidth]{@@figNx.png@@}{@@what this panel shows@@}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@take-away of this page@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% FRAME 7 - Take-away. Three claims, then one design implication. The last
+% line should be sayable from memory; that is the line that survives.
+% ===========================================================================
+% Frame: takeaway | 4:50--5:40 | 50 seconds
+\begin{frame}{@@T_TAKEAWAY@@}
+  \begin{enumerate}
+    \item @@...@@
+  \end{enumerate}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@the single sentence worth remembering@@
+  \end{goldvertblock}
+
+  \medskip
+  \begin{bluevertblock}[Limitations]
+    @@what the paper does not establish@@
+  \end{bluevertblock}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}\printbibliography[heading=none]\end{frame}
+
+% ===========================================================================
+% Appendix: background a PhD audience in stats/ML/comp-bio may want but that
+% would cost too much talk time. Hard cap 5 frames.
+%
+% No \section here on purpose: a section title would print on the header of
+% every appendix page (including References). \appendix alone resets the frame
+% counter and triggers appendixnumberbeamer, and frame titles still render.
+% ===========================================================================
+\appendix
+
+% Frame: appendix-baselines | not in the budget
+\begin{frame}{@@appendix frame title@@}
+  @@...@@
+\end{frame}
+
+\end{document}

@@ -1,0 +1,471 @@
+#!/usr/bin/env python3
+r"""Audit a weekly-report Beamer deck. READ-ONLY: never modifies the deck.
+
+Checks:
+  structure  frame markers, unique slugs, required order (recap -> method ->
+             data -> results -> next-steps), no legacy timing markers
+  style      forbids flashy font colors (\textcolor/\color) and enlarged body
+             fonts (\Large/\LARGE/\huge/\Huge) inside content frames
+  diagrams   whole-project/report method overview uses standalone SVG+PDF rather
+             than unlabelled inline TikZ
+  crowding   one-message-per-slide heuristics (excess bullets, multiple plots,
+             tiny shrinkage, excessive line count)
+  claims     unfilled @@...@@ placeholders and missing goldvertblock/bluevertblock
+  figures    missing \figph or \includegraphics targets
+  preamble   unused macros, environments, or known packages
+  build      fresh pdflatex draft pass for compile errors and Overfull boxes
+
+Usage:
+    python3 deck_audit.py <deck.tex> [--no-build]
+"""
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+FRAME_MARKER = re.compile(r"^%\s*Frame:\s*(?P<slug>[\w-]+)", re.MULTILINE)
+LEGACY_TIMING = re.compile(
+    r"^%\s*(?:Declared total:\s*\d+:\d+|Frame:\s*[\w-]+\s*\|\s*\d+:\d+\s*--\s*\d+:\d+)",
+    re.MULTILINE,
+)
+
+# Narrative stage classification from frame slug
+STAGE_ORDER = ["recap", "method", "data", "result", "next"]
+STAGE_LABELS = {
+    "recap": "Recap & Context (recap*)",
+    "method": "Method: Big-picture & Equations (method*)",
+    "data": "Data Source (data*)",
+    "result": "Experimental Results (result*)",
+    "next": "Next Steps (next* / plan*)",
+}
+
+
+def strip_comments(text):
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("%"))
+
+
+def split_document(text):
+    preamble, _, body = text.partition(r"\begin{document}")
+    if not body:
+        return text, "", ""
+    main, sep, appendix = body.partition(r"\appendix")
+    return preamble, main, appendix if sep else ""
+
+
+def extract_frames(section_text):
+    """Return list of dicts with slug, title, body, raw_header for each frame."""
+    frames = []
+    for match in re.finditer(r"\\begin\{frame\}", section_text):
+        head = section_text[:match.start()]
+        tail = re.split(r"\n(?![ \t]*%|\s*$)", head)[-1]
+        m_slug = FRAME_MARKER.search(tail)
+        slug = m_slug.group("slug") if m_slug else None
+
+        rest = section_text[match.end():]
+        end_idx = rest.find(r"\end{frame}")
+        frame_content = rest[:end_idx] if end_idx != -1 else rest
+
+        m_title = re.match(r"(?:\[[^\]]*\])?\{([^}]*)\}", frame_content)
+        title = m_title.group(1).strip() if m_title else ""
+        body_start = m_title.end() if m_title else 0
+        body = frame_content[body_start:]
+        is_title = r"\titlepage" in body
+        is_refs = r"\printbibliography" in body or "allowframebreaks" in frame_content[:40]
+        frames.append({
+            "slug": slug,
+            "title": title or ("(title frame)" if is_title else "(untitled)"),
+            "body": body,
+            "raw_header": tail,
+            "is_title": is_title,
+            "is_refs": is_refs,
+        })
+    return frames
+
+
+def classify_stage(slug):
+    if not slug:
+        return None
+    s = slug.lower()
+    if s.startswith(("recap", "review", "context", "background")):
+        return "recap"
+    if s.startswith(("method", "model", "framework", "workflow", "overview", "equation")):
+        return "method"
+    if s.startswith(("data", "dataset", "cohort")):
+        return "data"
+    if s.startswith(("result", "exp", "finding", "eval", "ablation")):
+        return "result"
+    if s.startswith(("next", "plan", "todo", "roadmap")):
+        return "next"
+    return None
+
+
+def audit_structure(text, main_frames, appendix_frames, out):
+    if LEGACY_TIMING.search(text):
+        out.append((
+            "structure",
+            "legacy timing markers found (e.g. '% Declared total:' or clock slots)",
+            "weekly reports omit timing budgets; keep plain '% Frame: <slug>' markers only",
+        ))
+
+    unmarked = [
+        f["title"][:45] for f in main_frames
+        if not f["slug"] and not f["is_title"] and not f["is_refs"]
+    ]
+    if unmarked:
+        out.append((
+            "structure",
+            f"{len(unmarked)} main frame(s) missing '% Frame: <slug>': {'; '.join(unmarked)}",
+            "mark each content frame so section order can be verified",
+        ))
+
+    all_slugs = [f["slug"] for f in main_frames + appendix_frames if f["slug"]]
+    dupes = sorted({s for s in all_slugs if all_slugs.count(s) > 1})
+    if dupes:
+        out.append((
+            "structure",
+            f"duplicate frame slug(s): {', '.join(dupes)}",
+            "use unique slugs per frame (e.g. result-1, result-2)",
+        ))
+
+    # Stage presence & order on main frames
+    seen_stages = []
+    first_idx = {}
+    last_idx = {}
+    for idx, f in enumerate(main_frames):
+        st = classify_stage(f["slug"])
+        if st:
+            seen_stages.append((idx, st, f["slug"]))
+            first_idx.setdefault(st, idx)
+            last_idx[st] = idx
+
+    for st in STAGE_ORDER:
+        if st not in first_idx:
+            out.append((
+                "structure",
+                f"missing required section: {STAGE_LABELS[st]}",
+                "verify whether an experiment/artifact is missing and flag it to the user",
+            ))
+
+    # Strict ordering checks
+    pairs = [
+        ("recap", "method", "Recap should precede Method"),
+        ("method", "data", "Method (diagram + equations) must precede Data Source"),
+        ("data", "result", "Data Source must be stated BEFORE Experimental Results"),
+        ("result", "next", "Next Steps should appear after Results"),
+    ]
+    for a, b, reason in pairs:
+        if a in first_idx and b in first_idx and first_idx[a] > first_idx[b]:
+            out.append((
+                "structure",
+                f"section order violation: '{b}' appears before '{a}'",
+                reason,
+            ))
+
+
+def audit_style(main_frames, appendix_frames, out):
+    color_pat = re.compile(r"\\(?:textcolor|color)\s*\{[^}]+\}")
+    size_pat = re.compile(r"\\(?:Large|LARGE|huge|Huge)\b")
+    eyebrow_pat = re.compile(r"\\eyebrow\b")
+
+    for f in main_frames + appendix_frames:
+        if f["is_title"] or f["is_refs"]:
+            continue
+        code = strip_comments(f["body"])
+        # Strip tikzpicture blocks (local diagrams may use muted structural strokes)
+        code_no_tikz = re.sub(
+            r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}",
+            "",
+            code,
+            flags=re.DOTALL,
+        )
+        colors = color_pat.findall(code_no_tikz)
+        if colors:
+            out.append((
+                "style",
+                f"'{f['title']}' uses colored body text: {', '.join(colors[:4])}",
+                "use plain \\textbf{} / \\emph{} for emphasis; avoid flashy font colors",
+            ))
+        sizes = size_pat.findall(code_no_tikz)
+        if sizes:
+            out.append((
+                "style",
+                f"'{f['title']}' enlarges body font: {', '.join(sorted(set(sizes)))}",
+                "keep standard body font size; do not use \\Large/\\huge callouts in frames",
+            ))
+        if eyebrow_pat.search(code):
+            out.append((
+                "style",
+                f"'{f['title']}' uses colored \\eyebrow banner",
+                "remove eyebrow banners; keep a restrained title + footnote style",
+            ))
+
+
+def audit_diagrams(deck, text, main_frames, out):
+    figdir_m = re.search(r"\\newcommand\{\\figdir\}\{([^}]*)\}", text)
+    base = (deck.parent / figdir_m.group(1)).resolve() if figdir_m else deck.parent
+
+    for f in main_frames:
+        slug = (f["slug"] or "").lower()
+        if not any(tok in slug for tok in ("method-overview", "big-picture", "workflow", "overview")):
+            continue
+        code = strip_comments(f["body"])
+        has_tikz = r"\begin{tikzpicture}" in code
+        has_ext_fig = bool(re.search(r"\\(?:figph|includegraphics)", code))
+        is_temp_tikz = "temporary conceptual tikz placeholder" in (f["raw_header"] + f["body"]).lower()
+
+        if has_tikz and not is_temp_tikz:
+            out.append((
+                "diagrams",
+                f"'{f['title']}' draws big-picture workflow with inline TikZ",
+                "draw whole-project/report workflows as standalone SVG+PDF and include via \\figph (or mark explicitly as temporary conceptual placeholder)",
+            ))
+        if not has_ext_fig and not has_tikz:
+            out.append((
+                "diagrams",
+                f"'{f['title']}' has no workflow diagram",
+                "include a standalone SVG/PDF big-picture workflow diagram before equations",
+            ))
+
+        # Check matching .svg companion for standalone .pdf workflow diagrams
+        for m in re.finditer(r"\\figph(?:\[[^\]]*\])?\{([^}]+\.pdf)\}", code):
+            target = m.group(1).strip()
+            if "@@" in target:
+                continue
+            pdf_path = base / target
+            svg_path = pdf_path.with_suffix(".svg")
+            if pdf_path.exists() and not svg_path.exists():
+                out.append((
+                    "diagrams",
+                    f"workflow diagram '{target}' has no companion .svg source",
+                    f"export both .svg and .pdf beside {pdf_path.name} for editability",
+                ))
+
+
+def audit_crowding(main_frames, out):
+    for f in main_frames:
+        if f["is_title"] or f["is_refs"]:
+            continue
+        code = strip_comments(f["body"])
+        n_items = len(re.findall(r"\\item\b", code))
+        n_figs = len(re.findall(r"\\(?:figph|includegraphics)\b", code))
+        non_empty = [l for l in code.splitlines() if l.strip()]
+
+        if n_items > 5:
+            out.append((
+                "crowding",
+                f"'{f['title']}' has {n_items} list items (recommended <= 4–5)",
+                "one message per slide: split crowded bullets across two frames",
+            ))
+        if n_figs > 2:
+            out.append((
+                "crowding",
+                f"'{f['title']}' includes {n_figs} figures on one slide",
+                "split multi-panel evidence across separate slides",
+            ))
+        if re.search(r"\\tiny\b", code):
+            out.append((
+                "crowding",
+                f"'{f['title']}' shrinks text to \\tiny",
+                "split crowded content across slides instead of shrinking fonts",
+            ))
+        if len(non_empty) > 45:
+            out.append((
+                "crowding",
+                f"'{f['title']}' has {len(non_empty)} content lines (may be dense)",
+                "check rendered PDF and split if the frame carries more than one message",
+            ))
+
+
+def audit_claims(text, main_frames, out):
+    unfilled = sorted(set(re.findall(r"@@[^@\n]+@@", strip_comments(text))))
+    if unfilled:
+        sample = ", ".join(unfilled[:6])
+        more = f" (+{len(unfilled) - 6} more)" if len(unfilled) > 6 else ""
+        out.append((
+            "claims",
+            f"{len(unfilled)} unfilled template token(s): {sample}{more}",
+            "replace every @@...@@ placeholder before handoff",
+        ))
+
+    for f in main_frames:
+        if f["is_title"] or f["is_refs"]:
+            continue
+        if classify_stage(f["slug"]) == "next":
+            continue
+        if len(strip_comments(f["body"]).strip()) > 120 and "vertblock" not in f["body"]:
+            out.append((
+                "claims",
+                f"'{f['title']}' has no goldvertblock/bluevertblock takeaway",
+                "claim frames should state a crisp one-sentence takeaway (fine to omit on a signpost)",
+            ))
+
+
+def audit_figures(deck, text, out):
+    code = strip_comments(text)
+    figdir_m = re.search(r"\\newcommand\{\\figdir\}\{([^}]*)\}", text)
+    base = (deck.parent / figdir_m.group(1)).resolve() if figdir_m else deck.parent
+
+    for m in re.finditer(r"\\figph(?:\[[^\]]*\])?\{([^}]*)\}", code):
+        target = m.group(1).strip()
+        if not target or "@@" in target:
+            continue
+        path = base / target
+        if not path.exists():
+            out.append((
+                "figures",
+                f"\\figph target missing: {target} -> renders as placeholder box",
+                f"looked in {path}",
+            ))
+
+    for m in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]*)\}", code):
+        target = m.group(1).strip()
+        if not target or "@@" in target or "#1" in target or "#2" in target or r"\figdir" in target:
+            continue
+        path = (deck.parent / target).resolve()
+        if not path.exists():
+            out.append((
+                "figures",
+                f"\\includegraphics target missing: {target}",
+                f"looked in {path}",
+            ))
+
+
+def audit_preamble(preamble, text, out):
+    code = strip_comments(text)
+
+    def used_after(name, def_match):
+        for m in re.finditer(r"\\" + re.escape(name) + r"\b", code):
+            if not (def_match.start() <= m.start() <= def_match.end()):
+                return True
+        return False
+
+    for m in re.finditer(r"\\(?:newcommand|newrobustcmd)\*?\{?\\([\w@]+)\}?", preamble):
+        name = m.group(1)
+        if name in ("showfigcaptions", "hidefigcaptions", "supcfyear", "mkbibsupcf"):
+            continue
+        if not used_after(name, m):
+            out.append((
+                "preamble",
+                f"\\{name} is defined but never used",
+                "remove unused macros or keep deliberately if part of the template",
+            ))
+
+    for m in re.finditer(r"\\new(?:tcolorbox|environment)\{([\w@]+)\}", preamble):
+        name = m.group(1)
+        if name == "vertlineblock":
+            continue
+        if f"\\begin{{{name}}}" not in code:
+            out.append(("preamble", f"environment '{name}' is defined but never used", ""))
+
+
+def audit_build(deck, out):
+    if not shutil.which("pdflatex"):
+        out.append(("build", "pdflatex not on PATH; skipped build check", ""))
+        return
+    try:
+        with tempfile.TemporaryDirectory(prefix="weekly-report-audit-") as output:
+            bbl = deck.with_suffix(".bbl")
+            if bbl.is_file():
+                shutil.copy2(bbl, Path(output) / bbl.name)
+            proc = subprocess.run(
+                [
+                    "pdflatex",
+                    "-interaction=nonstopmode",
+                    "-halt-on-error",
+                    "-no-shell-escape",
+                    "-draftmode",
+                    f"-output-directory={output}",
+                    deck.name,
+                ],
+                cwd=deck.parent,
+                capture_output=True,
+                text=True,
+                timeout=180,
+                errors="replace",
+            )
+    except subprocess.TimeoutExpired:
+        out.append(("build", "pdflatex timed out", ""))
+        return
+    except OSError as exc:
+        out.append(("build", f"pdflatex could not run: {exc}", ""))
+        return
+
+    log = proc.stdout + proc.stderr
+    if proc.returncode:
+        out.append((
+            "build",
+            f"pdflatex exited with code {proc.returncode}",
+            "inspect the compile errors below and run a full pdflatex + biber build",
+        ))
+    for m in re.finditer(r"^(Overfull \\[vh]box.*)$", log, re.MULTILINE):
+        out.append(("build", m.group(1).strip(), "verify on rendered PNG; split slide if clipped"))
+    for m in re.finditer(r"^(! .*)$", log, re.MULTILINE):
+        out.append(("build", m.group(1).strip(), "compile error"))
+    n_undef = len(re.findall(r"Citation '.*' undefined", log))
+    if n_undef:
+        out.append((
+            "build",
+            f"{n_undef} undefined citation(s)",
+            "run full pdflatex -> biber -> pdflatex twice to verify citations",
+        ))
+
+
+MAX_PER_GROUP = 12
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("deck", type=Path, help="path to the weekly-report .tex file")
+    parser.add_argument("--no-build", action="store_true", help="static checks only (skip pdflatex)")
+    args = parser.parse_args()
+
+    deck = args.deck.expanduser().resolve()
+    if not deck.exists():
+        print(f"no such deck: {deck}")
+        return 1
+
+    text = deck.read_text(encoding="utf-8", errors="replace")
+    preamble, main, appendix = split_document(text)
+    main_frames = extract_frames(main)
+    appendix_frames = extract_frames(appendix)
+
+    findings = []
+    audit_structure(text, main_frames, appendix_frames, findings)
+    audit_style(main_frames, appendix_frames, findings)
+    audit_diagrams(deck, text, main_frames, findings)
+    audit_crowding(main_frames, findings)
+    audit_claims(text, main_frames, findings)
+    audit_figures(deck, text, findings)
+    audit_preamble(preamble, text, findings)
+    if not args.no_build:
+        audit_build(deck, findings)
+
+    print(f"Weekly-report audit of {deck.name} -- read-only, nothing was changed.\n")
+    if not findings:
+        print("Clean: no findings.")
+        return 0
+
+    order = ["structure", "style", "diagrams", "crowding", "claims", "figures", "build", "preamble"]
+    for kind in order:
+        group = [f for f in findings if f[0] == kind]
+        if not group:
+            continue
+        print(f"## {kind} ({len(group)})")
+        for _, msg, note in group[:MAX_PER_GROUP]:
+            print(f"  - {msg}")
+            if note:
+                print(f"      {note}")
+        if len(group) > MAX_PER_GROUP:
+            print(f"  ... and {len(group) - MAX_PER_GROUP} more")
+        print()
+    print(f"{len(findings)} finding(s). Review each item before editing.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

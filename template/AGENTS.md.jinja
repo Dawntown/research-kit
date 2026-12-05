@@ -1,0 +1,61 @@
+<!-- TRELLIS:START -->
+# Trellis Instructions
+
+These instructions are for AI assistants working in this project.
+
+This project is managed by Trellis. The working knowledge you need lives under `.trellis/`:
+
+- `.trellis/workflow.md` — development phases, when to create tasks, skill routing
+- `.trellis/spec/` — package- and layer-scoped coding guidelines (read before writing code in a given layer)
+- `.trellis/workspace/` — per-developer journals and session traces
+- `.trellis/tasks/` — active and archived tasks (PRDs, research, jsonl context)
+
+If a Trellis command is available on your platform (e.g. `/trellis:finish-work`, `/trellis:continue`), prefer it over manual steps. Not every platform exposes every command.
+
+If you're using Codex or another agent-capable tool, additional project-scoped helpers may live in:
+- `.agents/skills/` — reusable skills
+- `.codex/agents/` — optional custom subagents
+
+Managed by Trellis. Edits outside this block are preserved; edits inside may be overwritten by a future `trellis update`.
+
+<!-- TRELLIS:END -->
+
+# Research Workshop — {{ project_name }}
+
+This repository validates research ideas in {{ research_domain }}. Follow `.trellis/spec/research/` for all universal research work, and `.trellis/spec/project/` for project-specific overrides:
+
+- `index.md` — Layout, Pre-Development Checklist, rule overview, Quality Check
+- `rigor.md` — Claim level, plan-before-run, verification, fail-loud (rules 1, 2, 3, 6)
+- `data.md` — Data, environment, community libraries (rules 4, 7, 15)
+- `execution.md` — Run records, launch, cluster, code layout, outputs (rules 5, 8)
+- `writing.md` — Documents, figures, references folder, code style, writing (rules 9, 10, 11, 12)
+- `growth.md` — Wiki, scaling (rules 13, 14)
+
+Create a file or folder only when its stage starts. Put project-specific rules, data caveats, or collaborator boundaries in `.trellis/spec/project/` rather than editing `.trellis/spec/research/`.
+
+## Knowledge and source access
+
+- Wiki reads require an explicit user request; wiki writes require explicit invocation of a `wiki-*` skill for that write. Apply the separate access gates in `.trellis/spec/research/growth.md` rule 13 before using wiki tools or accessing the vault.
+- The end-of-session hook that asks to run `/wiki-capture` does not authorize a wiki write, and neither does a plain-text request; skip it and name the finding worth saving.
+- For paper originals and reference code, follow `.trellis/spec/research/writing.md` rule 10: local Zotero first, missing originals to `refs/tmp/`, code clones to `refs/<repo>/`, and Zotero imports only on explicit user request.
+- Keep downloaded files and cloned repositories unchanged. Integrate external repositories through project-owned adapters under `.trellis/spec/research/data.md` rule 15; report any limitation the adapter cannot resolve.
+
+## Reply style
+
+- Start with the result or the next action.
+- Keep replies under 10 lines unless asked to explain.
+- No preamble, recap or closing offer.
+- Number multi-step work; lists have at most 5 items.
+- End with one next action.
+
+<!-- BEGIN zotero-cli skill (managed by `zotero-mcp install-skill`) -->
+
+## Zotero library access
+
+Read and write a Zotero library from the shell with the `zotero-cli` command - search papers by keyword or meaning, read PDF full text and page ranges, get and set metadata, manage collections, tags, notes and annotations, add items by DOI/URL/ISBN, and export bibliographies. Use whenever the user asks about their Zotero library, references, citations, papers they have saved, or their reading notes.
+
+Read `.agents/skills/zotero-cli/SKILL.md` before using it. Prefer it over the Zotero MCP server when you have shell access: the MCP tool schemas cost ~13k tokens of context on every request, this costs only what you run.
+
+Quick check that it is set up: `zotero-cli config`. Pass `--json` whenever you will parse the output.
+
+<!-- END zotero-cli skill -->

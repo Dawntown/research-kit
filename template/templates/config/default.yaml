@@ -1,0 +1,11 @@
+# Parameters. Edit here, then `bash run.sh`. Overrides win over this file.
+
+seed: 0
+n_cells: 400
+n_features: 20
+noise_std: 1
+signal_offset: 0.8
+
+# Uncomment to grid search. Each combination gets its own logs/<NN>-<hash>/.
+# sweep:
+#   seed: [0, 1, 2]

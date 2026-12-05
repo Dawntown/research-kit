@@ -1,0 +1,306 @@
+% !TeX program = pdflatex
+% !BIB program = biber
+% Weekly advisor report: @@TITLE@@ (@@SLUG@@)
+% Previous report checked: @@PREV_REPORT@@
+% Self-contained 16:9 CUHK Beamer deck (no shared preamble required).
+% Compile from this directory:
+%   pdflatex <deck>.tex && biber <deck> && pdflatex <deck>.tex && pdflatex <deck>.tex
+% Audit (read-only):
+%   python3 <skill>/scripts/deck_audit.py <deck>.tex
+%
+% Visual discipline:
+%   - One message per slide; split crowded content across multiple frames.
+%   - Emphasize with \textbf{} / \emph{} only; no flashy font colors or enlarged body fonts.
+%   - Put secondary caveats and provenance details in \slidenote{...} (frame footnotes).
+%   - Whole-project / report workflow diagrams must be standalone SVG+PDF included via \figph.
+%   - Local/temporary conceptual sketches may use inline TikZ if clearly labelled.
+
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{appendixnumberbeamer}
+\usepackage{xcolor}
+\usepackage{xstring}
+\usepackage[most]{tcolorbox}
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  sorting=none,
+  maxbibnames=3,
+  minbibnames=1,
+  giveninits=true,
+  uniquename=init,
+  doi=false,
+  url=false,
+  isbn=false
+]{biblatex}
+\addbibresource{@@BIBFILE@@}
+\usepackage{@@CUHKSTY@@}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{footnote}{size=\scriptsize}
+\AtBeginSection[]{}
+\AtBeginSubsection[]{}
+\pdfstringdefDisableCommands{\def\translate#1{}\def\supcf#1{}}
+
+% --- restrained theme palette (structure only; keep body prose monochrome) ---
+\definecolor{cuhkpurple}{RGB}{117,15,109}
+\definecolor{cuhkgold}{RGB}{221,163,0}
+\definecolor{myblue}{RGB}{45,111,177}
+\definecolor{ink}{RGB}{35,35,42}
+\definecolor{muted}{RGB}{95,95,105}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{footnote}{fg=muted}
+\setbeamercolor{footnote mark}{fg=muted}
+
+% --- footnotes for non-essential notes and provenance ------------------------
+% \slidenote{...} places an unnumbered footnote at the bottom of the frame so
+% no stray footnote number floats in the slide body. For inline word-anchored
+% numbered notes, use standard \footnote[frame]{...}.
+\makeatletter
+\newcommand{\slidenote}[1]{%
+  \begingroup
+  \renewcommand{\@makefnmark}{}%
+  \renewcommand{\@makefntext}[1]{\noindent\usebeamerfont{footnote}\usebeamercolor[fg]{footnote}##1}%
+  \footnotetext{#1}%
+  \endgroup
+}
+\makeatother
+
+% --- superscript author-year citation, e.g. [Smith '24] ----------------------
+\DeclareNameFormat{supcffamily}{\namepartfamily}
+\newcommand{\supcfyear}{}
+\newrobustcmd{\mkbibsupcf}[1]{\textsuperscript{\textcolor{muted}{\scriptsize[#1]}}}
+\DeclareCiteCommand{\supcf}[\mkbibsupcf]
+  {}
+  {\printnames[supcffamily][1-1]{labelname}%
+   \space\iffieldundef{labelyear}{}{\StrGobbleLeft{\thefield{labelyear}}{2}[\supcfyear]'\supcfyear}}
+  {;\space}{}
+\AtEveryBibitem{\clearfield{abstract}\clearfield{annotation}\clearfield{file}\clearfield{keywords}\clearfield{urldate}\clearlist{language}}
+\renewcommand*{\bibfont}{\footnotesize}
+\setbeamertemplate{bibliography item}{}
+
+% --- restrained claim and caveat blocks --------------------------------------
+% goldvertblock = the single take-away claim of this frame
+% bluevertblock = scope boundary, assumption, or caveat
+\newtcolorbox{vertlineblock}[2][]{enhanced,parbox=false,colback=#1!5,colframe=#1!75!black,
+  colbacktitle=#1!5,coltitle=#1!65!black,titlerule=0mm,boxrule=0pt,
+  leftrule=2.4pt,rightrule=0pt,toprule=0pt,bottomrule=0pt,arc=1.5pt,
+  left=3.5mm,right=2.5mm,top=1.5mm,bottom=1.6mm,fonttitle=\bfseries\sffamily,
+  before upper=\raggedright,title={#2}}
+\newenvironment{goldvertblock}[1][]{\begin{vertlineblock}[cuhkgold]{#1}}{\end{vertlineblock}}
+\newenvironment{bluevertblock}[1][]{\begin{vertlineblock}[myblue]{#1}}{\end{vertlineblock}}
+
+% --- figure handling ---------------------------------------------------------
+\newcommand{\figdir}{@@FIGDIR@@}
+\newif\iffigcaption
+\figcaptionfalse
+\newcommand{\showfigcaptions}{\figcaptiontrue}
+\newcommand{\hidefigcaptions}{\figcaptionfalse}
+\newcommand{\figph}[3][width=\linewidth]{%
+  \IfFileExists{\figdir/#2}{%
+    \includegraphics[#1]{\figdir/#2}%
+    \iffigcaption\par\vspace{1pt}{\scriptsize\itshape #3}\fi
+  }{%
+    \fbox{\parbox[c][2.6cm][c]{0.92\linewidth}{\centering\scriptsize
+      \textbf{[PLACEHOLDER]}\\[2pt] \texttt{\detokenize{#2}}\\[2pt] #3}}%
+  }%
+}
+
+% --- optional scripted values table (generated from CSV/JSON, never hand-typed)
+@@VALUES_INPUT@@
+
+%%%%%%%%%%%%%%%%%%%  meta info   %%%%%%%%%%%%%%%%%%%%%
+\author[@@SHORTAUTHOR@@]{@@AUTHOR@@}
+\institute[@@SHORTINSTITUTE@@]{@@INSTITUTE@@}
+\title[@@SHORTTITLE@@]{@@TITLE@@}
+\subtitle{@@SUBTITLE@@}
+\date{@@DATE@@}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+% Frame: title
+\begin{frame}[plain]
+  \titlepage
+  \vfill
+  \begin{figure}\centering
+    \includegraphics[width=0.22\linewidth]{@@LOGO@@}
+  \end{figure}
+\end{frame}
+
+% ===========================================================================
+% SECTION 1 - Recap & Context (continuity from previous weekly report)
+% ===========================================================================
+% Evidence: @@previous report path, decisions, retained context@@
+% Frame: recap
+\begin{frame}{@@T_RECAP@@}
+  \begin{itemize}
+    \item \textbf{Last meeting:} @@what we presented and concluded last time@@
+    \item \textbf{Retained context:} @@necessary background/definitions kept for continuity@@
+    \item \textbf{This week's focus:} @@the concrete question or milestone addressed today@@
+  \end{itemize}
+  \slidenote{Previous report: \texttt{\detokenize{@@PREV_REPORT@@}}.}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@one-sentence link from last week's status to today's update@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% SECTION 2 - Method: Big-Picture Diagram (standalone SVG/PDF)
+% ===========================================================================
+% Diagram source: @@script generating standalone .svg and .pdf workflow diagram@@
+% Frame: method-overview
+\begin{frame}{@@T_METHOD_OVERVIEW@@}
+  \begin{center}
+    \figph[width=0.92\linewidth,height=5.0cm,keepaspectratio]{@@workflow_diagram.pdf@@}{@@Standalone SVG/PDF big-picture workflow diagram of the project and this week's method@@}
+  \end{center}
+  \slidenote{@@Brief scope note: e.g., conceptual workflow or active module highlighted for this week@@}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@one-sentence summary of how the components fit together@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% SECTION 2b - Method: Core Equations (split if more than one idea)
+% ===========================================================================
+% Evidence: @@design doc or code module defining the equations@@
+% Frame: method-equations
+\begin{frame}{@@T_METHOD_EQUATIONS@@}
+  \begin{gather*}
+    @@core generative / model equation@@ \\
+    @@core objective / estimator equation@@
+  \end{gather*}
+  \begin{itemize}
+    \item @@define every new symbol concisely in plain text@@
+    \item @@state the key modeling assumption or constraint@@
+  \end{itemize}
+  \slidenote{Full derivation and notation table in Appendix.}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@one-sentence statement of what the core formulation identifies or estimates@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% SECTION 3 - Data Source (MUST precede experimental results)
+% ===========================================================================
+% Source: @@dataset citation or local data record / preprocessing script@@
+% Frame: data-source
+\begin{frame}{@@T_DATA_SOURCE@@}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+      \begin{itemize}
+        \item \textbf{Dataset:} @@dataset name, biological system, provenance/citation@@
+        \item \textbf{Scale:} @@sample/donor/cell/gene counts and timepoints or perturbations@@
+        \item \textbf{Evaluation split:} @@train/validation/held-out split and baselines@@
+      \end{itemize}
+    \column{0.40\textwidth}
+      \small
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}lr@{}}\toprule
+        Cohort / Split & Count \\\midrule
+        @@Row 1@@ & @@N1@@ \\
+        @@Row 2@@ & @@N2@@ \\
+        @@Held-out@@ & @@N3@@ \\\bottomrule
+      \end{tabular}
+  \end{columns}
+  \slidenote{@@Preprocessing / inclusion criteria / known data confounders@@}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@one-sentence statement of what this dataset can and cannot test@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% SECTION 4 - Experimental Results (one claim per slide; side-by-side figure/table)
+% Duplicate this frame for each distinct result rather than crowding one slide.
+% ===========================================================================
+% Evidence: @@experiment dir, figure script, and saved table CSV/JSON@@
+% Frame: result-1
+\begin{frame}{@@T_RESULT_1@@}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.54\textwidth}
+      \centering
+      \figph[width=\linewidth,height=5.0cm,keepaspectratio]{@@result1_fig.pdf@@}{@@Primary empirical figure for Result 1@@}
+    \column{0.43\textwidth}
+      \small
+      \textbf{@@Quantitative summary@@}\par\smallskip
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}lrr@{}}\toprule
+        Method & Metric A & Metric B \\\midrule
+        @@Baseline@@ & @@v1@@ & @@v2@@ \\
+        @@Ours@@ & @@v3@@ & @@v4@@ \\\bottomrule
+      \end{tabular}
+      \medskip
+      \begin{itemize}
+        \item @@key comparison read directly from figure and table@@
+        \item @@main caveat or failure mode observed@@
+      \end{itemize}
+  \end{columns}
+  \slidenote{@@Seed count, statistical definition, or artifact path@@}
+
+  \vfill
+
+  \begin{goldvertblock}
+    @@careful one-sentence empirical claim matching the figure and table@@
+  \end{goldvertblock}
+\end{frame}
+
+% ===========================================================================
+% SECTION 5 - Next Steps (brief, actionable, advisor decision points)
+% ===========================================================================
+% Frame: next-steps
+\begin{frame}{@@T_NEXT_STEPS@@}
+  \begin{enumerate}
+    \item \textbf{@@Priority 1@@:} @@concrete next experiment and pass/fail check@@
+    \item \textbf{@@Priority 2@@:} @@follow-up validation or ablation@@
+    \item \textbf{@@Decision needed@@:} @@specific question for advisor feedback@@
+  \end{enumerate}
+
+  \vfill
+
+  \begin{bluevertblock}[Open risk / dependency]
+    @@main blocker, missing experiment, or assumption still to verify@@
+  \end{bluevertblock}
+\end{frame}
+
+% ===========================================================================
+% References (keep if deck cites external literature; omit if none)
+% ===========================================================================
+% Frame: references
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography[heading=none]
+\end{frame}
+
+% ===========================================================================
+% Appendix: backup derivations, ablations, or secondary tables.
+% Keep \appendix alone (no \section) so headers stay clean.
+% ===========================================================================
+\appendix
+
+% Frame: appendix-derivation
+\begin{frame}{Backup: @@detailed derivation or secondary table@@}
+  @@...@@
+\end{frame}
+
+\end{document}

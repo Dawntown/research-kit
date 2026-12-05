@@ -1,0 +1,87 @@
+# Diagrams, figures, and side-by-side tables
+
+Read this before creating workflow diagrams or placing experimental evidence.
+
+## 1. Standalone SVG + PDF for big-picture workflows
+
+Whole-project pipelines and current-report method overviews **must be drawn as
+standalone vector figures** (`.svg` for editing/portability and `.pdf` for crisp
+`pdflatex` inclusion), stored in the deck's figure directory and included via
+`\figph` or `\includegraphics`.
+
+Why: inline Beamer TikZ becomes brittle, cramped, and hard to reuse across
+consecutive weekly reports or papers. A standalone script lets you update one
+highlighted module each week while keeping a consistent, publication-clean
+visual vocabulary.
+
+### How to produce standalone `.svg` and `.pdf` portably
+
+1. **Python + `matplotlib` (works anywhere `matplotlib` is installed, no Inkscape needed)**:
+   Write a small reproducible script (e.g., `<figdir>/plot_workflow.py`) using
+   `matplotlib.patches.FancyBboxPatch` and `FancyArrowPatch` on a clean axes
+   canvas, and export both vector formats:
+   ```python
+   fig.savefig(figdir / "workflow_overview.svg", bbox_inches="tight")
+   fig.savefig(figdir / "workflow_overview.pdf", bbox_inches="tight")
+   ```
+2. **Graphviz / SVG + converter** (when `dot`, `rsvg-convert`, or `inkscape` is
+   available): render directly to `.svg` and `.pdf`.
+
+Keep workflow diagrams visually restrained to match the deck: clean white
+background, subtle neutral/CUHK-purple borders, crisp black text, simple arrows,
+and no rainbow gradients or cluttered shadows.
+
+### When inline TikZ is allowed
+
+Inline TikZ is allowed **only** for:
+
+- Small, local, single-concept sketches (e.g., a 2-node relation or small tensor
+  indexing schematic) that do not represent the whole-project or report workflow.
+- A **temporary conceptual placeholder** when the standalone big-picture diagram
+  is missing (non-blocking tier-2 gap). Mark it explicitly with a comment
+  `% Temporary conceptual TikZ placeholder` and visible label
+  `[Conceptual sketch — standalone SVG/PDF pending]`, and report it at handoff.
+
+## 2. Side-by-side Figure / Table evidence on Result slides
+
+Each empirical result slide should pair visual and tabular/quantitative evidence
+side by side so the advisor can verify both pattern and exact magnitude at a
+glance:
+
+```latex
+\begin{columns}[c,onlytextwidth]
+  \column{0.56\textwidth}
+    \centering
+    \figph[width=\linewidth,height=5.0cm,keepaspectratio]{exp_panel.pdf}{Panel description}
+  \column{0.40\textwidth}
+    \small
+    \textbf{Key metrics}\par\smallskip
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{}lrr@{}}\toprule
+      Condition & Metric A & Metric B \\\midrule
+      Baseline & \BaseA & \BaseB \\
+      Method & \OursA & \OursB \\\bottomrule
+    \end{tabular}
+    \medskip
+    \begin{itemize}
+      \item Concise finding supported by both plot and table.
+    \end{itemize}
+\end{columns}
+```
+
+Guidelines:
+
+- **One primary figure + one compact table** (typically 3–6 rows, 2–4 columns).
+  If a table exceeds ~6 rows or 5 columns, extract the deciding rows for the
+  main slide and move the full table to the Appendix.
+- **No hand-typed numbers from memory**: generate numbers from saved `.csv` or
+  `.json` result files into a small `values.tex` macro file (or generated `.tex`
+  table fragment) via a Python script, and cite the source table in a `% Evidence:`
+  comment above the frame.
+- **Legibility**: render the compiled PDF with `pdftoppm` and inspect every
+  figure slide. If axis labels or tick numbers are unreadable at column width,
+  regenerate the figure with presentation-sized fonts or give the figure its own
+  slide and place the paired summary table on the adjacent slide.
+- **Placeholder discipline**: if a figure is missing and the user explicitly
+  authorized a draft, keep `\figph{filename}{description of required panel}` and
+  list it under Missing Experiments / Evidence at handoff.

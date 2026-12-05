@@ -1,0 +1,34 @@
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_preserve_symlinks: true
+_skip_if_exists:
+  - README.md
+  - inbox.md
+  - references.bib
+  - ".trellis/spec/project/**"
+
+project_name:
+  type: str
+  help: Human-readable title for the research project
+  default: Research Project
+
+project_slug:
+  type: str
+  help: Lowercase hyphenated repository/project slug
+  default: "{{ project_name.lower().replace(' ', '-') }}"
+
+author_name:
+  type: str
+  help: Default author name for slides and templates
+  default: Xiaocheng Zhou
+
+research_domain:
+  type: str
+  help: One-line domain description inserted in AGENTS.md
+  default: single-cell, spatial and virtual-cell biology
+
+myplotoolkits_repo:
+  type: str
+  help: Git URL of the standalone plotting standards package (bootstrapped into refs/myplotoolkits)
+  default: https://github.com/Dawntown/myplotoolkits.git

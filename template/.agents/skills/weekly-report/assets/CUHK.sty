@@ -1,0 +1,99 @@
+\mode<presentation>
+
+\newif\ifbeamer@secheader
+\beamer@secheaderfalse
+
+%\DeclareOptionBeamer{secheader}{\beamer@secheadertrue}
+\ProcessOptionsBeamer
+
+\useoutertheme[footline=authorinstitutetitle,subsection=false]{smoothbars}
+\makeatletter % [add curpage/total page at the bottom](http://tex.stackexchange.com/questions/100838/beamer-dresden-theme-miniframes-appeareance-and-frame-number-insertion)
+\def\insertpresentation{}
+\def\insertshortpresentation{}
+\renewcommand{\presentation}[2][]{%
+  \gdef\insertshortpresentation{#1}%
+  \gdef\insertpresentation{#2}%
+  \ifx\insertshortpresentation\@empty
+    \gdef\insertshortpresentation{#2}%
+  \fi
+}
+\newcommand{\frameofframes}{/}
+\newcommand{\setframeofframes}[1]{\renewcommand{\frameofframes}{#1}}
+\setbeamertemplate{footline}
+  {%
+    \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}
+    \end{beamercolorbox}
+    \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,%
+      leftskip=.3cm,rightskip=.3cm plus1fil]{author in head/foot}%
+      \leavevmode{\usebeamerfont{author in head/foot}\insertshortauthor}%
+      \hfill%
+      {\usebeamerfont{author in head/foot}\insertshortpresentation}%
+      \hfill%
+      {\usebeamerfont{institute in head/foot}\usebeamercolor[fg]{institute in head/foot}\insertshortinstitute}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,%
+      leftskip=.3cm,rightskip=.3cm plus1fil]{title in head/foot}%
+      {\usebeamerfont{title in head/foot}\insertshorttitle}%
+      \hfill%
+      {\usebeamerfont{frame number}\usebeamercolor[fg]{frame number}\insertframenumber~\frameofframes~\inserttotalframenumber}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}
+    \end{beamercolorbox}
+  }
+\makeatother
+
+\useinnertheme{circles}
+
+%\useoutertheme{default}
+%\useinnertheme[shadow=true]{rounded}
+
+\xdefinecolor{cuhk1}{rgb}{0.457,0.0585,0.42578}      %RGB(117,15,109)
+\xdefinecolor{cuhk2}{rgb}{0.86328,0.63671875,0}      %RGB(221,163,0)
+\xdefinecolor{cuhk3}{rgb}{0.953125,0.87109,0.6875}   %RGB(244,223,176)
+
+\setbeamercolor{footline}{bg=cuhk1}
+\setbeamercolor{frametitle}{bg=cuhk1,fg=cuhk3}
+\setbeamercolor{title}{bg=cuhk1}
+\setbeamerfont{frametitle}{size=\large}
+%\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{caption}[numbered]
+
+\setbeamercolor{palette primary}{use=structure,fg=cuhk2,bg=structure.fg}
+\setbeamercolor{palette secondary}{use=structure,fg=cuhk2,bg=structure.fg!75!black}
+\setbeamercolor{palette tertiary}{use=structure,fg=cuhk2,bg=structure.fg!50!black}
+\setbeamercolor{palette quaternary}{fg=cuhk2,bg=structure.fg!50!black}
+%\setbeamercolor*{sidebar}{use=structure,bg=structure.fg}
+\setbeamercolor{titlelike}{parent=palette primary}
+
+%% try
+\setbeamercolor{block title}{bg=cuhk1,fg=cuhk3}
+\setbeamercolor*{block title example}{use={normal text,example text},bg=cuhk3,fg=cuhk1}
+\setbeamercolor{fine separation line}{}
+\setbeamercolor{item projected}{fg=cuhk3}
+\setbeamercolor{palette sidebar primary}{use=normal text,fg=normal text.fg}
+\setbeamercolor{palette sidebar quaternary}{use=structure,fg=structure.fg}
+\setbeamercolor{palette sidebar secondary}{use=structure,fg=structure.fg}
+\setbeamercolor{palette sidebar tertiary}{use=normal text,fg=normal text.fg}
+%\setbeamercolor{palette sidebar quaternary}{fg=white}
+\setbeamercolor{section in sidebar}{fg=cuhk2}
+\setbeamercolor{section in sidebar shaded}{fg=cuhk3}
+\setbeamercolor{separation line}{}
+\setbeamercolor{sidebar}{bg=cuhk1}
+\setbeamercolor{sidebar}{parent=palette primary}
+\setbeamercolor{structure}{fg=cuhk1}
+\setbeamercolor{subsection in sidebar}{fg=cuhk2}
+\setbeamercolor{subsection in sidebar shaded}{fg=cuhk3}
+\AtBeginSection[]{
+	\begin{frame}
+		\tableofcontents[sectionstyle=show/shaded,subsectionstyle=show/shaded/hide,subsubsectionstyle=show/shaded/hide]
+	\end{frame}
+}
+\AtBeginSubsection[]{
+	\begin{frame}
+		\tableofcontents[sectionstyle=show/shaded,subsectionstyle=show/shaded/hide,subsubsectionstyle=show/shaded/hide]
+	\end{frame}
+}
+
+\mode
+<all>

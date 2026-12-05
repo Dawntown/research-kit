@@ -1,0 +1,99 @@
+# Deck conventions: structure, restraint, and one-message discipline
+
+Read this before drafting frames. These conventions govern how an advisor-facing
+weekly progress deck is organized and styled.
+
+## 1. Narrative order (strict)
+
+An advisor reads a weekly report to answer four questions in sequence: *Where
+were we last time? What is the method? What data did you test it on, and what
+happened? What happens next?* Keep the main deck in this order:
+
+1. **Title** (`title`) — title, subtitle, author, affiliation, date, logo.
+2. **Recap & Context** (`recap`, optional `recap-*`) — connect directly to the
+   previous weekly report. State what was shown or decided last time, retain any
+   essential background or definitions needed to follow today's update, and frame
+   this week's concrete objective.
+3. **Method** (`method-overview`, `method-equations`, optional `method-*`):
+   - **First**, show the **big-picture diagram** (standalone SVG/PDF) so the
+     advisor sees the whole project / report pipeline and where this week's work
+     sits.
+   - **Next**, define any non-obvious pipeline module named in the diagram (e.g.,
+     a custom graph or feature construction) on its own focused slide, and
+     present the **core equations** split cleanly by role (e.g., generative ODE
+     vs. training objective). **Annotate every single symbol** that appears in a
+     slide's equations on that exact slide; split into multiple Method slides
+     rather than dropping symbol definitions to save space.
+   - **Appendix derivations**: place the **complete mathematical specification
+     and step-by-step derivation with intuitive explanations** (why each term,
+     weight, or assumption is needed) in the Appendix, split across readable
+     backup frames.
+4. **Data Source** (`data-source`, optional `data-*`) — **must precede all
+   experimental results**. Name the dataset(s), origin/citation or local data
+   record, sample/cell/gene counts, perturbation/time structure, and train/test
+   split so every subsequent plot has clear ground truth and scope.
+5. **Results** (`result-1`, `result-2`, ...) — one empirical finding per slide,
+   using **figure and table side by side** (or figure + compact quantitative
+   readout) in a two-column layout. Distinguish completed empirical results from
+   planned checks.
+6. **Next Steps** (`next-steps`) — brief, concrete next actions (2–4 numbered
+   items) plus any decision or feedback needed from the advisor.
+7. **References** (`references`, if citations are used) and **Appendix**
+   (`\appendix`, optional backup derivations, full ablation grids, extra checks).
+
+## 2. One message per slide (anti-crowding rule)
+
+Every content frame carries **one claim**:
+
+- Write an **argument-carrying title** (e.g., `Day-0 target RNA already drops for SOX2 and POU2F1`),
+  not a generic header (`Results`, `Method`, `Update`).
+- End claim frames with a one-sentence `goldvertblock` that states the exact
+  takeaway without repeating the title word-for-word.
+- **Split instead of cramming**: if a slide needs more than ~4 concise bullets,
+  two competing plots, a multi-row table plus a full derivation, or shrinking
+  body text below `\small`, break it into two sequential slides with distinct
+  titles (e.g., `result-1a` and `result-1b`).
+
+## 3. Restrained visual style
+
+Advisor slides should read like a sharp scientific brief, not a marketing pitch:
+
+- **Typography**: keep body text at the document's base size (`10pt`; `\small`
+  allowed for compact tables). **Never enlarge body text** with `\Large`,
+  `\LARGE`, `\huge`, or `\Huge` for KPI callouts or headings inside frames.
+- **Emphasis**: use **bold** (`\textbf{}`) and *italic* (`\emph{}`) only.
+  **Do not use flashy font colors** (`\textcolor{...}`, `\color{...}`) in slide
+  prose, bullet labels, or colored uppercase eyebrow banners. Reserve color for
+  the CUHK theme frame, subtle `goldvertblock`/`bluevertblock` left rules, and
+  meaningful data encodings inside plots.
+- **Footnotes for secondary information**: move minor notes, sample-matching
+  caveats, abbreviations, seed counts, and file/source provenance into frame
+  footnotes using `\slidenote{...}` (which expands to `\footnote[frame]{...}`).
+  Using `[frame]` guarantees footnotes render cleanly at the bottom of the slide
+  even when invoked inside `columns`.
+- **No timing markers**: unlike `flash-talk-slides`, weekly advisor meetings are
+  conversational. Omit clock slots (`0:00--0:20`) and `% Declared total:`. Keep
+  only semantic `% Frame: <slug>` markers so `deck_audit.py` can verify order.
+
+## 4. Continuity with the previous report
+
+Always inspect the latest prior weekly report before outlining new slides:
+
+- **Closed / pivoted directions**: if a direction from last week stopped or
+  changed, state why in one clean recap slide before introducing the new focus.
+- **Ongoing directions**: carry forward the 1–2 sentences of problem setup or
+  key baseline numbers the advisor needs so the new results make immediate sense.
+- **Advisor follow-ups**: explicitly connect new checks to questions or caveats
+  raised in the previous report.
+
+## 5. Claims discipline and missing experiments
+
+Keep three categories visibly distinct:
+
+1. **Completed empirical evidence** — backed by saved figures/tables from real runs.
+2. **Proposed / planned design** — clearly marked as **Planned** or **Proposed**,
+   never styled as fitted output.
+3. **Missing experiments / gaps** — if any required link (prior report, data
+   source, empirical figure/table) is absent, stop under the tiered gate and tell
+   the user exactly which experiment or artifact is needed before generating
+   final slides.

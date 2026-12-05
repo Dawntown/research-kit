@@ -1,0 +1,18 @@
+{
+  "trellis-workflow": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -X utf8 ./hooks/trellis-adapter.py session-start",
+        "timeout": 30
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 -X utf8 ./hooks/trellis-adapter.py pre-invocation",
+        "timeout": 15
+      }
+    ]
+  }
+}
