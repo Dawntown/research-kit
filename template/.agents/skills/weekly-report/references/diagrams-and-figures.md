@@ -78,6 +78,7 @@ Guidelines:
   `.json` result files into a small `values.tex` macro file (or generated `.tex`
   table fragment) via a Python script, and cite the source table in a `% Evidence:`
   comment above the frame.
+- **Explicit x/y-axis definitions**: every slide containing a plot must clearly explain what the x-axis and y-axis measure (including abbreviated tick labels and units) in concise text, a key, or `\slidenote{...}`. Paginate onto a second slide (`result-Xa` / `result-Xb`) when needed to prevent crowding while keeping the same core message together.
 - **Legibility**: render the compiled PDF with `pdftoppm` and inspect every
   figure slide. If axis labels or tick numbers are unreadable at column width,
   regenerate the figure with presentation-sized fonts or give the figure its own

@@ -114,12 +114,19 @@ writing frames. Keep the main deck in this exact narrative order:
    conditions/splits, and key caveats before showing any result plot or table.
 5. **Results** (`result-1`, `result-2`, ...) — present each empirical finding with
    **figure and table (or figure + structured quantitative readout) side by side**
-   in a two-column layout. Split multi-panel or multi-claim results across
-   separate slides rather than shrinking fonts.
+   in a two-column layout. **Every figure slide must explicitly explain the
+   meaning of its x-axis and y-axis** (including categorical tick labels,
+   abbreviations, and units) via concise prose, legend/key, or `\slidenote{...}`.
+   If crowded, paginate onto sequential slides (`result-Xa`, `result-Xb`) rather
+   than shrinking fonts, keeping the same core message grouped together.
 6. **Next Steps** (`next-steps`) — 1 concise frame with prioritized next actions,
    verification criteria, and open questions/decisions for the advisor.
 7. **References** (if cited) + optional **Appendix** (`\appendix`, backup
-   derivations, ablations, extra tables).
+   derivations, ablations, extra tables). **Whenever the report introduces any
+   newly added external model** (foundation backbone, external baseline, or
+   adapted literature method), add a dedicated Appendix background slide covering
+   its (1) target problem, (2) network architecture, (3) training data,
+   (4) objective/loss, and (5) exact role/adaptation in this repo plus citation.
 
 **One message per slide:** every content frame makes exactly one claim. Its title
 states the conclusion (not a vague topic label like "Results"), and the bottom
@@ -154,6 +161,11 @@ drafting. Follow these visual rules strictly:
   JSON outputs (via a generated `values.tex` or scripted `.tex` table) rather
   than hand-typing values. Keep `% Source:` / `% Evidence:` comments above claims
   pointing to repo artifacts or literature citations (`\supcf{key}`).
+- **Figure axes & external-model Appendix cards**: explicitly define every plot's
+  x-axis and y-axis (including tick symbols and units) on the same slide (or
+  paginate to `result-Xa`/`result-Xb` while preserving one message per slide),
+  and document every newly introduced external model (problem, architecture, data,
+  loss, adaptation) in a dedicated Appendix slide.
 
 ## 4. Scaffold and fill the deck
 

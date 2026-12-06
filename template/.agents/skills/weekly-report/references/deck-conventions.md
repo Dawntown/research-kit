@@ -34,12 +34,19 @@ happened? What happens next?* Keep the main deck in this order:
    split so every subsequent plot has clear ground truth and scope.
 5. **Results** (`result-1`, `result-2`, ...) — one empirical finding per slide,
    using **figure and table side by side** (or figure + compact quantitative
-   readout) in a two-column layout. Distinguish completed empirical results from
-   planned checks.
+   readout) in a two-column layout. Every figure slide must explicitly state
+   the meaning of its **x-axis and y-axis** (including categorical tick labels,
+   abbreviations, and units) on that slide (concise prose, table key, or
+   `\slidenote{...}`). Distinguish completed empirical results from planned
+   checks.
 6. **Next Steps** (`next-steps`) — brief, concrete next actions (2–4 numbered
    items) plus any decision or feedback needed from the advisor.
 7. **References** (`references`, if citations are used) and **Appendix**
    (`\appendix`, optional backup derivations, full ablation grids, extra checks).
+   Whenever the report introduces any newly added external model (backbone,
+   external baseline, or adapted method), include a dedicated Appendix slide
+   summarizing its (1) problem addressed, (2) network architecture, (3) training
+   data, (4) training objective/loss, and (5) adaptation/role in this project.
 
 ## 2. One message per slide (anti-crowding rule)
 
@@ -49,10 +56,12 @@ Every content frame carries **one claim**:
   not a generic header (`Results`, `Method`, `Update`).
 - End claim frames with a one-sentence `goldvertblock` that states the exact
   takeaway without repeating the title word-for-word.
-- **Split instead of cramming**: if a slide needs more than ~4 concise bullets,
-  two competing plots, a multi-row table plus a full derivation, or shrinking
-  body text below `\small`, break it into two sequential slides with distinct
-  titles (e.g., `result-1a` and `result-1b`).
+- **Split instead of cramming, keep same message together**: if a slide needs
+  more than ~4 concise bullets, two competing plots, a multi-row table plus a
+  full derivation, full x/y-axis explanations that crowd the chart, or shrinking
+  body text below `\small`, paginate onto the next slide with sequential slugs
+  (`result-1a` and `result-1b`), keeping the same single message cleanly grouped
+  without mixing unrelated claims.
 
 ## 3. Restrained visual style
 
