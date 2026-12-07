@@ -225,14 +225,14 @@ Read [assets/template.tex](assets/template.tex) for the available macros:
 From the deck's directory, compile with `pdflatex` and `biber`:
 
 ```bash
-pdflatex -interaction=nonstopmode -halt-on-error "<deck>.tex"
+pdflatex -synctex=1 -interaction=nonstopmode -halt-on-error "<deck>.tex"
 biber "<deck>"
-pdflatex -interaction=nonstopmode -halt-on-error "<deck>.tex"
-pdflatex -interaction=nonstopmode -halt-on-error "<deck>.tex"
-rm -f "<deck>".{aux,bbl,bcf,blg,log,nav,out,run.xml,snm,toc,vrb,fls,fdb_latexmk,synctex.gz,lof,lot}
+pdflatex -synctex=1 -interaction=nonstopmode -halt-on-error "<deck>.tex"
+pdflatex -synctex=1 -interaction=nonstopmode -halt-on-error "<deck>.tex"
+rm -f "<deck>".{aux,bbl,bcf,blg,log,nav,out,run.xml,snm,toc,vrb,fls,fdb_latexmk,lof,lot}
 ```
 
-After successful compilation, deleting all LaTeX auxiliary files above is mandatory so only `.tex`, compiled `.pdf`, figures, and required theme/script inputs remain.
+After successful compilation, deleting the LaTeX auxiliary files above is mandatory while preserving `<deck>.synctex.gz` for TeX↔PDF SyncTeX bidirectional navigation, so only `.tex`, compiled `.pdf`, `.synctex.gz`, figures, and required theme/script inputs remain.
 
 Run the read-only weekly audit after creating or revising any deck:
 

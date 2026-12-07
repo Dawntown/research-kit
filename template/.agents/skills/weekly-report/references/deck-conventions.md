@@ -124,7 +124,9 @@ Keep three categories visibly distinct:
 - **In-place mid-week updates:** Fold all new runs, corrections, and revisions
   within the same ISO week into the existing `.tex` in place rather than
   creating a second report file.
-- **Post-compile cleanup:** Delete all LaTeX auxiliary files (`.aux`, `.bbl`,
+- **Post-compile cleanup (preserve `.synctex.gz`):** Compile with
+  `pdflatex -synctex=1` and delete LaTeX auxiliary files (`.aux`, `.bbl`,
   `.bcf`, `.blg`, `.log`, `.nav`, `.out`, `.run.xml`, `.snm`, `.toc`, `.vrb`,
-  `.fls`, `.fdb_latexmk`, `.synctex.gz`, `.lof`, `.lot`) immediately after
-  every successful `pdflatex` + `biber` build.
+  `.fls`, `.fdb_latexmk`, `.lof`, `.lot`) immediately after every successful
+  `pdflatex` + `biber` build, keeping `.synctex.gz` for bidirectional TeX↔PDF
+  SyncTeX navigation.

@@ -43,7 +43,6 @@ AUX_EXTS = (
     ".vrb",
     ".fls",
     ".fdb_latexmk",
-    ".synctex.gz",
     ".lof",
     ".lot",
 )

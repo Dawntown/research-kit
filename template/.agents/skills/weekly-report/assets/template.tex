@@ -3,9 +3,9 @@
 % Weekly advisor report: @@TITLE@@ (@@SLUG@@)
 % Previous report checked: @@PREV_REPORT@@
 % Self-contained 16:9 CUHK Beamer deck (no shared preamble required).
-% Compile from this directory, then remove auxiliary files on success:
-%   pdflatex <deck>.tex && biber <deck> && pdflatex <deck>.tex && pdflatex <deck>.tex
-%   rm -f <deck>.{aux,bbl,bcf,blg,log,nav,out,run.xml,snm,toc,vrb,fls,fdb_latexmk,synctex.gz,lof,lot}
+% Compile from this directory, then remove auxiliary files on success (keeping .synctex.gz):
+%   pdflatex -synctex=1 <deck>.tex && biber <deck> && pdflatex -synctex=1 <deck>.tex && pdflatex -synctex=1 <deck>.tex
+%   rm -f <deck>.{aux,bbl,bcf,blg,log,nav,out,run.xml,snm,toc,vrb,fls,fdb_latexmk,lof,lot}
 % Audit (read-only):
 %   python3 <skill>/scripts/deck_audit.py <deck>.tex
 %
