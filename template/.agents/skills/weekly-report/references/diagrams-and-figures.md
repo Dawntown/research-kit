@@ -86,3 +86,13 @@ Guidelines:
 - **Placeholder discipline**: if a figure is missing and the user explicitly
   authorized a draft, keep `\figph{filename}{description of required panel}` and
   list it under Missing Experiments / Evidence at handoff.
+
+## 3. External model architecture figures and visual anchors for text-heavy slides
+
+1. **External model architecture lookup priority**:
+   - Search local Zotero attachments and cloned repositories (`refs/<repo>/`) first.
+   - Next check the original paper (arXiv/publisher HTML or PDF) or official GitHub/HuggingFace repository for an architecture figure. Save any downloaded raw figure or paper original unchanged under gitignored `refs/tmp/`, and place a clean cropped panel under the deck's `figs/` directory with a `\slidenote` citing the paper/figure and `refs/tmp/` path.
+   - If the paper/repo contains no architecture diagram (or the available panel does not match the adapted architecture cleanly), draw a crisp standalone `.svg` + `.pdf` schematic via script alongside `figs/`.
+   - Pair the diagram side-by-side with a compact 5-row spec table (`Problem`, `Architecture`, `Data`, `Loss`, `In repo`) instead of prose bullets.
+2. **Visual anchors for unavoidable text-heavy frames**:
+   - Avoid multi-sentence walls of text. Whenever a conceptual frame (recap timeline, next-steps roadmap, or derivation/loss rationale) needs several points without an empirical plot, pair it with a simple box-and-arrow schematic (`.svg` + `.pdf` or lightweight diagram) so the core takeaway is immediately scannable.

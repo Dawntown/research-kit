@@ -45,8 +45,12 @@ happened? What happens next?* Keep the main deck in this order:
    (`\appendix`, optional backup derivations, full ablation grids, extra checks).
    Whenever the report introduces any newly added external model (backbone,
    external baseline, or adapted method), include a dedicated Appendix slide
-   summarizing its (1) problem addressed, (2) network architecture, (3) training
-   data, (4) training objective/loss, and (5) adaptation/role in this project.
+   pairing an **architecture diagram** (searched first in local Zotero,
+   `refs/<repo>/`, and the original paper / official repo, caching originals in
+   `refs/tmp/`, or drawn as a standalone `.svg` + `.pdf` schematic when none
+   exists) with a compact 5-row table summarizing its (1) problem addressed,
+   (2) network architecture, (3) training data, (4) training objective/loss, and
+   (5) adaptation/role in this project.
 
 ## 2. One message per slide (anti-crowding rule)
 
@@ -62,6 +66,11 @@ Every content frame carries **one claim**:
   body text below `\small`, paginate onto the next slide with sequential slugs
   (`result-1a` and `result-1b`), keeping the same single message cleanly grouped
   without mixing unrelated claims.
+- **Avoid walls of text**: prefer compact tables or short 1-line bullets over
+  prose blocks. If a frame must convey dense concepts without empirical plots
+  (e.g., recaps, roadmaps, derivations, or model cards), add a visual anchor
+  (retrieved source figure, standalone SVG/PDF, or simple box-and-arrow
+  diagram) so the slide's core takeaway is clear at a glance.
 
 ## 3. Restrained visual style
 

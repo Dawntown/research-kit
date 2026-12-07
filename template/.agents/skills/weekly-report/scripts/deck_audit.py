@@ -226,17 +226,25 @@ def audit_style(main_frames, appendix_frames, out):
             ))
 
 
-def audit_diagrams(deck, text, main_frames, out):
+def audit_diagrams(deck, text, main_frames, appendix_frames, out):
     figdir_m = re.search(r"\\newcommand\{\\figdir\}\{([^}]*)\}", text)
     base = (deck.parent / figdir_m.group(1)).resolve() if figdir_m else deck.parent
 
-    for f in main_frames:
+    for f in main_frames + appendix_frames:
         slug = (f["slug"] or "").lower()
-        if not any(tok in slug for tok in ("method-overview", "big-picture", "workflow", "overview")):
-            continue
         code = strip_comments(f["body"])
         has_tikz = r"\begin{tikzpicture}" in code
         has_ext_fig = bool(re.search(r"\\(?:figph|includegraphics)", code))
+
+        if "model" in slug and not has_ext_fig and not has_tikz:
+            out.append((
+                "diagrams",
+                f"external model card '{f['title']}' lacks an architecture diagram",
+                "fetch architecture figure from the original paper/repo (cache in refs/tmp/) or draw a standalone SVG/PDF schematic",
+            ))
+
+        if not any(tok in slug for tok in ("method-overview", "big-picture", "workflow", "overview")):
+            continue
         is_temp_tikz = "temporary conceptual tikz placeholder" in (f["raw_header"] + f["body"]).lower()
 
         if has_tikz and not is_temp_tikz:
@@ -267,8 +275,18 @@ def audit_diagrams(deck, text, main_frames, out):
                 ))
 
 
-def audit_crowding(main_frames, out):
-    for f in main_frames:
+def _plain_word_count(code):
+    cleaned = re.sub(r"\\begin\{[^}]+\}(?:\[[^\]]*\])?|\\end\{[^}]+\}", " ", code)
+    cleaned = re.sub(r"\\[a-zA-Z@]+\*?(?:\[[^\]]*\])?", " ", cleaned)
+    cleaned = re.sub(r"[{}~$^_\\&]", " ", cleaned)
+    return len(re.findall(r"[A-Za-z0-9]+", cleaned))
+
+
+def audit_crowding(main_frames, appendix_frames, out):
+    visual_or_struct = re.compile(
+        r"\\(?:figph|includegraphics|input)\b|\\begin\{(?:tikzpicture|tabular|gather\*?|align\*?|equation\*?)\}|\\\["
+    )
+    for f in main_frames + appendix_frames:
         if f["is_title"] or f["is_refs"]:
             continue
         code = strip_comments(f["body"])
@@ -300,6 +318,14 @@ def audit_crowding(main_frames, out):
                 f"'{f['title']}' has {len(non_empty)} content lines (may be dense)",
                 "check rendered PDF and split if the frame carries more than one message",
             ))
+        if not visual_or_struct.search(code):
+            n_words = _plain_word_count(code)
+            if n_words > 75:
+                out.append((
+                    "crowding",
+                    f"'{f['title']}' is text-heavy ({n_words} words) without a figure, table, or schematic",
+                    "shorten prose or add a schematic diagram so the slide core is clear at a glance",
+                ))
 
 
 def audit_claims(text, main_frames, out):
@@ -540,8 +566,8 @@ def main():
     audit_hygiene(deck, text, findings)
     audit_structure(text, main_frames, appendix_frames, findings)
     audit_style(main_frames, appendix_frames, findings)
-    audit_diagrams(deck, text, main_frames, findings)
-    audit_crowding(main_frames, findings)
+    audit_diagrams(deck, text, main_frames, appendix_frames, findings)
+    audit_crowding(main_frames, appendix_frames, findings)
     audit_claims(text, main_frames, findings)
     audit_figures(deck, text, findings)
     audit_preamble(preamble, text, findings)

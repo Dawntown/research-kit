@@ -130,9 +130,13 @@ writing frames. Keep the main deck in this exact narrative order:
 7. **References** (if cited) + optional **Appendix** (`\appendix`, backup
    derivations, ablations, extra tables). **Whenever the report introduces any
    newly added external model** (foundation backbone, external baseline, or
-   adapted literature method), add a dedicated Appendix background slide covering
-   its (1) target problem, (2) network architecture, (3) training data,
-   (4) objective/loss, and (5) exact role/adaptation in this repo plus citation.
+   adapted literature method), add a dedicated Appendix background slide pairing
+   a **model architecture diagram** (search local Zotero, `refs/<repo>/`, and
+   the original paper / official repo first—caching downloaded originals in
+   `refs/tmp/`—or draw a standalone `.svg` + `.pdf` schematic when none exists)
+   side-by-side with a compact 5-row spec table covering its (1) target problem,
+   (2) network architecture, (3) training data, (4) objective/loss, and
+   (5) exact role/adaptation in this repo plus citation.
 
 **One message per slide:** every content frame makes exactly one claim. Its title
 states the conclusion (not a vague topic label like "Results"), and the bottom
@@ -167,11 +171,17 @@ drafting. Follow these visual rules strictly:
   JSON outputs (via a generated `values.tex` or scripted `.tex` table) rather
   than hand-typing values. Keep `% Source:` / `% Evidence:` comments above claims
   pointing to repo artifacts or literature citations (`\supcf{key}`).
+- **No walls of text / visual anchor**: avoid dense prose paragraphs on any
+  slide by keeping bullets to one short line or using compact tables. Whenever
+  multi-point prose cannot be avoided (recaps, roadmaps, derivations, external
+  model cards), include a clear schematic (retrieved source figure, standalone
+  SVG/PDF, or simple box-and-arrow diagram) so the reader grasps the slide's
+  core idea at a glance.
 - **Figure axes & external-model Appendix cards**: explicitly define every plot's
   x-axis and y-axis (including tick symbols and units) on the same slide (or
   paginate to `result-Xa`/`result-Xb` while preserving one message per slide),
-  and document every newly introduced external model (problem, architecture, data,
-  loss, adaptation) in a dedicated Appendix slide.
+  and give every newly introduced external model a dedicated Appendix card with
+  a source-first (or drawn) architecture diagram and compact 5-row spec table.
 
 ## 4. Scaffold and fill the deck
 
@@ -235,10 +245,10 @@ python3 "$SKILL_DIR/scripts/deck_audit.py" "<deck.tex>"
 same-week reports, matching `\date{...}`), leftover auxiliary files, section
 order (`recap` -> `method` -> `data` -> `results` -> `next-steps`), restrained
 style violations (colored body text or enlarged fonts), standalone big-picture
-diagram compliance, crowding heuristics, missing figures, unfilled `@@...@@`
-tokens, unused preamble macros, and `pdflatex` + `biber` compile errors/Overfull
-boxes (running `biber` in its isolated temporary directory when `.bbl` has been
-cleaned).
+and external-model architecture diagram compliance, crowding and text-heavy slide
+heuristics, missing figures, unfilled `@@...@@` tokens, unused preamble macros,
+and `pdflatex` + `biber` compile errors/Overfull boxes (running `biber` in its
+isolated temporary directory when `.bbl` has been cleaned).
 
 Render pages to PNG into a temporary directory (e.g., `/tmp`) with
 `pdftoppm -png -r 150 "<deck>.pdf" "/tmp/wr_page"`, inspect representative pages
