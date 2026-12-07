@@ -16,7 +16,8 @@ tutorials/*/datasets
 outputs/
 *tmp/
 
-# Slides build artifacts
+# Report figures and slides build artifacts
+ideas/*/report/figs/
 **/slides/*.pdf
 **/slides/CUHK.sty
 **/slides/CUHK_SF_STAT.png

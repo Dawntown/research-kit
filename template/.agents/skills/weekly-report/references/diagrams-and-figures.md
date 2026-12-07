@@ -17,9 +17,9 @@ visual vocabulary.
 ### How to produce standalone `.svg` and `.pdf` portably
 
 1. **Python + `matplotlib` (works anywhere `matplotlib` is installed, no Inkscape needed)**:
-   Write a small reproducible script (e.g., `<figdir>/plot_workflow.py`) using
+   Write a small reproducible script outside gitignored `ideas/*/report/figs/` (e.g., `report/make_figs.py` or `scripts/plot_workflow.py`) using
    `matplotlib.patches.FancyBboxPatch` and `FancyArrowPatch` on a clean axes
-   canvas, and export both vector formats:
+   canvas, and export both vector formats into `<figdir>`:
    ```python
    fig.savefig(figdir / "workflow_overview.svg", bbox_inches="tight")
    fig.savefig(figdir / "workflow_overview.pdf", bbox_inches="tight")

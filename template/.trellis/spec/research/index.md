@@ -21,6 +21,7 @@ ideas/<slug>/
 │   ├── lib/                library code: the modules run.py imports
 │   ├── figs/               tracked: one table and its figure per panel
 │   └── logs/               gitignored except .gitkeep
+├── report/                 weekly reports and talks (slides/*.pdf and figs/ gitignored)
 └── paper/                  only after the idea is verified
 tutorials/tut-<slug>/       tutorials for external tools, one folder per tool
 templates/                  idea.md, plan.md, result.md, run.sh, runner.py, run.py, config/default.yaml

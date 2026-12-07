@@ -37,7 +37,7 @@ Every experiment is launched by `exp-NN/run.sh`, which must work both locally an
 - `collect.ipynb` reads `logs/*/{config.yaml, metrics.json}` into one table and writes `summary.{parquet,csv,pickle,h5ad}` — the raw aggregate, in whatever format the data needs. It never writes back into a run directory.
 - A collector path such as `logs/*/metrics.json` must match genuine run records only, with the fields required by that experiment. Keep diagnostic fixtures in temporary directories or name them distinctly (for example, `checks_B-metrics.json`); when testing a runner with fake state, mock its checkpoint writer as well as the check function. Verify that record collection still renders genuine runs and does not interpret a fixture as a run.
 - A figure keeps its own data in `exp-NN/figs/`: `figs/<name>.csv` (or `.parquet`) beside `figs/<name>.pdf`. Same stem for both, and the stem says what the panel shows (`transfer_r2`, `recovery_precision_recall`). The figure is regenerated from its own table, so a panel can be re-plotted without rerunning the experiment.
-- `figs/` is tracked, unlike `logs/`. It holds tables small enough to read in a diff, not raw outputs; anything large belongs in `$ARTIFACTS`.
+- `exp-NN/figs/` is tracked, unlike `logs/` and `ideas/<slug>/report/figs/`. It holds tables small enough to read in a diff, not raw outputs; anything large belongs in `$ARTIFACTS`.
 - `result.md` records the launch command, the overrides, the seed and the git commit, so any manual rerun is traceable. The numbers that justify the decision must appear there: `logs/` and `$ARTIFACTS` are untracked, so a number that lives only there is not evidence.
 
 ### Cluster
