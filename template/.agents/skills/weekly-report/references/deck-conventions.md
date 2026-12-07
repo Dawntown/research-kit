@@ -106,3 +106,16 @@ Keep three categories visibly distinct:
    source, empirical figure/table) is absent, stop under the tiered gate and tell
    the user exactly which experiment or artifact is needed before generating
    final slides.
+
+## 6. Weekly cadence, Sunday naming, and build hygiene
+
+- **ISO week boundary (Monday–Sunday):** Keep at most one weekly report per ISO
+  week. Name it `weekly_report_<YYYY-MM-DD>.tex` with matching
+  `\date{<YYYY-MM-DD>}` equal to that week's ending Sunday.
+- **In-place mid-week updates:** Fold all new runs, corrections, and revisions
+  within the same ISO week into the existing `.tex` in place rather than
+  creating a second report file.
+- **Post-compile cleanup:** Delete all LaTeX auxiliary files (`.aux`, `.bbl`,
+  `.bcf`, `.blg`, `.log`, `.nav`, `.out`, `.run.xml`, `.snm`, `.toc`, `.vrb`,
+  `.fls`, `.fdb_latexmk`, `.synctex.gz`, `.lof`, `.lot`) immediately after
+  every successful `pdflatex` + `biber` build.

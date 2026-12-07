@@ -51,8 +51,14 @@ five required links of a weekly advisor update.
 
 ### 1.1 Check the previous weekly report (mandatory continuity step)
 
-Locate the most recent prior weekly report in the repository (e.g., `outputs/`,
-`reports/`, `slides/`, `ideas/*/report/slides/`, or a path provided by the user).
+**One report per ISO week (Monday–Sunday, Sunday date stamp):**
+
+- Canonical filename: `weekly_report_<YYYY-MM-DD>.tex` and matching `\date{<YYYY-MM-DD>}`, where `<YYYY-MM-DD>` is the ending Sunday of the current ISO week (`Mon–Sun`, i.e., `d + timedelta(days=6 - d.weekday())`).
+- Before scaffolding, check whether that week's `weekly_report_<YYYY-MM-DD>.tex` already exists; if so, **update it in place** so all updates in the same week stay in one report.
+- When looking up the previous weekly report for continuity, locate the latest report from an **earlier ISO week** (never treat a mid-week revision of the same week as a separate prior report).
+
+Locate the most recent prior weekly report from an earlier ISO week in the repository (e.g., `outputs/`,
+`reports/`, `slides/`, `ideas/*/slides/`, `ideas/*/report/slides/`, or a path provided by the user).
 Read its PDF (`pdftotext`) or `.tex`/notes to extract:
 
 - What direction, hypothesis, or experiment was active last time.
@@ -185,9 +191,13 @@ python3 "$SKILL_DIR/scripts/scaffold.py" "<slug>" "<deck.tex>" \
 ```
 
 `scaffold.py` stores figure/bibliography paths relative to the deck directory,
-copies `CUHK.sty` and `CUHK_SF_STAT.png` beside the `.tex` (preserving existing
-copies), and never overwrites an existing deck unless `--force` is passed.
-Replace every `@@...@@` token before handoff.
+enforces ISO-week ending Sunday date stamps for `weekly_report_<YYYY-MM-DD>.tex`,
+refuses to create a second report in the same ISO week, defaults `--date` to the
+ISO week's ending Sunday, copies `CUHK.sty` and `CUHK_SF_STAT.png` beside the
+`.tex` (preserving existing copies), and never overwrites an existing deck unless
+`--force` is passed. If this week's deck already exists, edit it directly in
+place instead of scaffolding a new file. Replace every `@@...@@` token before
+handoff.
 
 Read [assets/template.tex](assets/template.tex) for the available macros:
 
@@ -209,7 +219,10 @@ pdflatex -interaction=nonstopmode -halt-on-error "<deck>.tex"
 biber "<deck>"
 pdflatex -interaction=nonstopmode -halt-on-error "<deck>.tex"
 pdflatex -interaction=nonstopmode -halt-on-error "<deck>.tex"
+rm -f "<deck>".{aux,bbl,bcf,blg,log,nav,out,run.xml,snm,toc,vrb,fls,fdb_latexmk,synctex.gz,lof,lot}
 ```
+
+After successful compilation, deleting all LaTeX auxiliary files above is mandatory so only `.tex`, compiled `.pdf`, figures, and required theme/script inputs remain.
 
 Run the read-only weekly audit after creating or revising any deck:
 
@@ -218,16 +231,20 @@ python3 "$SKILL_DIR/scripts/deck_audit.py" "<deck.tex>"
 # Add --no-build for static checks only.
 ```
 
-`deck_audit.py` checks section order (`recap` -> `method` -> `data` -> `results`
--> `next-steps`), restrained style violations (colored body text or enlarged
-fonts), standalone big-picture diagram compliance, crowding heuristics, missing
-figures, unfilled `@@...@@` tokens, unused preamble macros, and `pdflatex`
-errors/Overfull boxes.
+`deck_audit.py` checks naming/cadence (ISO-week ending Sunday, no duplicate
+same-week reports, matching `\date{...}`), leftover auxiliary files, section
+order (`recap` -> `method` -> `data` -> `results` -> `next-steps`), restrained
+style violations (colored body text or enlarged fonts), standalone big-picture
+diagram compliance, crowding heuristics, missing figures, unfilled `@@...@@`
+tokens, unused preamble macros, and `pdflatex` + `biber` compile errors/Overfull
+boxes (running `biber` in its isolated temporary directory when `.bbl` has been
+cleaned).
 
-Render pages to PNG with `pdftoppm -png -r 150 "<deck>.pdf" "<tmp>/page"` and
-inspect representative pages (especially the big-picture diagram, side-by-side
-results, and footnoted frames) with the image viewer to verify zero overlap,
-clean margins, and legible figures/tables.
+Render pages to PNG into a temporary directory (e.g., `/tmp`) with
+`pdftoppm -png -r 150 "<deck>.pdf" "/tmp/wr_page"`, inspect representative pages
+(especially the big-picture diagram, side-by-side results, and footnoted frames)
+with the image viewer to verify zero overlap, clean margins, and legible
+figures/tables, and delete the temporary PNGs after inspection.
 
 ## 6. Hand off
 

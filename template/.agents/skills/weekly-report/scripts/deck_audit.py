@@ -20,12 +20,33 @@ Usage:
 """
 
 import argparse
+import datetime
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+
+AUX_EXTS = (
+    ".aux",
+    ".bbl",
+    ".bcf",
+    ".blg",
+    ".log",
+    ".nav",
+    ".out",
+    ".run.xml",
+    ".snm",
+    ".toc",
+    ".vrb",
+    ".fls",
+    ".fdb_latexmk",
+    ".synctex.gz",
+    ".lof",
+    ".lot",
+)
 
 
 FRAME_MARKER = re.compile(r"^%\s*Frame:\s*(?P<slug>[\w-]+)", re.MULTILINE)
@@ -363,31 +384,112 @@ def audit_preamble(preamble, text, out):
             out.append(("preamble", f"environment '{name}' is defined but never used", ""))
 
 
+def _extract_iso_date(name):
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", name)
+    if not m:
+        return None
+    try:
+        return datetime.date.fromisoformat(m.group(1))
+    except ValueError:
+        return None
+
+
+def audit_hygiene(deck, text, out):
+    deck_date = _extract_iso_date(deck.stem)
+    if deck_date is not None:
+        if deck_date.weekday() != 6:
+            sunday = (deck_date + datetime.timedelta(days=6 - deck_date.weekday())).isoformat()
+            out.append((
+                "hygiene",
+                f"deck filename date {deck_date.isoformat()} is not an ISO-week ending Sunday",
+                f"rename to weekly_report_{sunday}.tex (Monday-Sunday ISO week ends on Sunday)",
+            ))
+        date_m = re.search(r"\\date\{([^}]*)\}", strip_comments(text))
+        if date_m and date_m.group(1).strip() != deck_date.isoformat():
+            out.append((
+                "hygiene",
+                f"\\date{{{date_m.group(1).strip()}}} does not match filename date {deck_date.isoformat()}",
+                f"set \\date{{{deck_date.isoformat()}}}",
+            ))
+        deck_week = deck_date.isocalendar()[:2]
+        siblings = []
+        for sibling in sorted(deck.parent.glob("*.tex")):
+            if sibling.resolve() == deck or "weekly" not in sibling.name.lower():
+                continue
+            sib_date = _extract_iso_date(sibling.stem)
+            if sib_date and sib_date.isocalendar()[:2] == deck_week:
+                siblings.append(sibling.name)
+        if siblings:
+            out.append((
+                "hygiene",
+                f"multiple weekly reports in ISO week {deck_week[0]}-W{deck_week[1]:02d}: {', '.join(siblings)}",
+                "merge updates into a single report per week and remove duplicates",
+            ))
+
+    leftovers = [
+        f"{deck.stem}{ext}"
+        for ext in AUX_EXTS
+        if (deck.parent / f"{deck.stem}{ext}").exists()
+    ]
+    if leftovers:
+        out.append((
+            "hygiene",
+            f"{len(leftovers)} leftover LaTeX auxiliary file(s): {', '.join(leftovers[:6])}"
+            + (" ..." if len(leftovers) > 6 else ""),
+            "delete auxiliary files after successful compilation",
+        ))
+
+
 def audit_build(deck, out):
     if not shutil.which("pdflatex"):
         out.append(("build", "pdflatex not on PATH; skipped build check", ""))
         return
     try:
         with tempfile.TemporaryDirectory(prefix="weekly-report-audit-") as output:
+            output_dir = Path(output)
             bbl = deck.with_suffix(".bbl")
             if bbl.is_file():
-                shutil.copy2(bbl, Path(output) / bbl.name)
+                shutil.copy2(bbl, output_dir / bbl.name)
+            cmd = [
+                "pdflatex",
+                "-interaction=nonstopmode",
+                "-halt-on-error",
+                "-no-shell-escape",
+                "-draftmode",
+                f"-output-directory={output}",
+                deck.name,
+            ]
             proc = subprocess.run(
-                [
-                    "pdflatex",
-                    "-interaction=nonstopmode",
-                    "-halt-on-error",
-                    "-no-shell-escape",
-                    "-draftmode",
-                    f"-output-directory={output}",
-                    deck.name,
-                ],
+                cmd,
                 cwd=deck.parent,
                 capture_output=True,
                 text=True,
                 timeout=180,
                 errors="replace",
             )
+            if (
+                proc.returncode == 0
+                and (output_dir / f"{deck.stem}.bcf").is_file()
+                and not (output_dir / f"{deck.stem}.bbl").is_file()
+                and shutil.which("biber")
+            ):
+                biber_proc = subprocess.run(
+                    ["biber", f"--output-directory={output}", deck.stem],
+                    cwd=deck.parent,
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    errors="replace",
+                )
+                if biber_proc.returncode == 0:
+                    proc = subprocess.run(
+                        cmd,
+                        cwd=deck.parent,
+                        capture_output=True,
+                        text=True,
+                        timeout=180,
+                        errors="replace",
+                    )
     except subprocess.TimeoutExpired:
         out.append(("build", "pdflatex timed out", ""))
         return
@@ -435,6 +537,7 @@ def main():
     appendix_frames = extract_frames(appendix)
 
     findings = []
+    audit_hygiene(deck, text, findings)
     audit_structure(text, main_frames, appendix_frames, findings)
     audit_style(main_frames, appendix_frames, findings)
     audit_diagrams(deck, text, main_frames, findings)
@@ -450,7 +553,7 @@ def main():
         print("Clean: no findings.")
         return 0
 
-    order = ["structure", "style", "diagrams", "crowding", "claims", "figures", "build", "preamble"]
+    order = ["hygiene", "structure", "style", "diagrams", "crowding", "claims", "figures", "build", "preamble"]
     for kind in order:
         group = [f for f in findings if f[0] == kind]
         if not group:
