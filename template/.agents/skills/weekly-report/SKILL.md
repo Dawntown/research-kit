@@ -158,12 +158,17 @@ drafting. Follow these visual rules strictly:
 - **Footnotes for secondary notes**: move minor caveats, sample-matching details,
   abbreviations, and provenance notes into frame footnotes (`\slidenote{...}`,
   which wraps `\footnote[frame]{...}`) so the slide body stays uncluttered.
-- **Standalone SVG/PDF for big-picture workflows**: draw the whole-project and
-  current-report workflow / architecture diagram independently as vector `.svg`
-  and `.pdf` files (via a reproducible script saved alongside the figures) and
-  include the `.pdf` via `\includegraphics` or `\figph`. Reserve inline TikZ
-  strictly for small, local, or temporary conceptual sketches (clearly marked if
+- **Standalone SVG/PDF for big-picture workflows & conceptual schematics**:
+  use `paper-arch-figure` (defaulting conceptual/architecture drawings to
+  `drawio-academic-skills`, or a reproducible Python `matplotlib` script
+  exporting `.svg` and `.pdf` saved alongside the figures) and include the
+  `.pdf` via `\includegraphics` or `\figph`. Reserve `diagram-design` strictly
+  for explicit user invocation on editorial result diagrams, and reserve inline
+  TikZ for small, local, or temporary conceptual sketches (clearly marked if
   provisional).
+- **Rendered math inside diagrams**: never emit bare ASCII `A_b`, `C^d`, `um`,
+  or `->` in diagram labels; render all math with `$...$` / MathJax matching
+  [references/notation-and-prose.md](references/notation-and-prose.md).
 - **No timing markers**: advisor meetings are interactive, so omit clock slots
   and total duration budgets. Keep only semantic `% Frame: <slug>` comments for
   structural auditing.

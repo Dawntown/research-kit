@@ -87,12 +87,18 @@ Guidelines:
   authorized a draft, keep `\figph{filename}{description of required panel}` and
   list it under Missing Experiments / Evidence at handoff.
 
-## 3. External model architecture figures and visual anchors for text-heavy slides
+## 3. External model architecture figures, math typography, and visual anchors
 
-1. **External model architecture lookup priority**:
+1. **Skill routing (`paper-arch-figure`)**:
+   - Use `paper-arch-figure` for external model lookup/cropping and conceptual/architecture diagrams (`drawio-academic-skills` + `drawio` CLI default, or Python `matplotlib` mathtext `.svg` + `.pdf`).
+   - Quantitative plots from CSV/JSON tables still use `refs/myplotoolkits`.
+   - Use `diagram-design` **only when explicitly triggered by the user** for editorial result diagrams.
+2. **External model architecture lookup priority**:
    - Search local Zotero attachments and cloned repositories (`refs/<repo>/`) first.
    - Next check the original paper (arXiv/publisher HTML or PDF) or official GitHub/HuggingFace repository for an architecture figure. Save any downloaded raw figure or paper original unchanged under gitignored `refs/tmp/`, and place a clean cropped panel under the deck's `figs/` directory with a `\slidenote` citing the paper/figure and `refs/tmp/` path.
-   - If the paper/repo contains no architecture diagram (or the available panel does not match the adapted architecture cleanly), draw a crisp standalone `.svg` + `.pdf` schematic via script alongside `figs/`.
+   - If the paper/repo contains no architecture diagram (or the available panel does not match the adapted architecture cleanly), draw a crisp schematic (`.drawio` + `.pdf`/`.svg` or `.svg` + `.pdf` script) alongside `figs/`.
    - Pair the diagram side-by-side with a compact 5-row spec table (`Problem`, `Architecture`, `Data`, `Loss`, `In repo`) instead of prose bullets.
-2. **Visual anchors for unavoidable text-heavy frames**:
-   - Avoid multi-sentence walls of text. Whenever a conceptual frame (recap timeline, next-steps roadmap, or derivation/loss rationale) needs several points without an empirical plot, pair it with a simple box-and-arrow schematic (`.svg` + `.pdf` or lightweight diagram) so the core takeaway is immediately scannable.
+3. **Math typography in diagrams**:
+   - Never leave literal ASCII `A_b`, `C^d`, `um`, or `->` in figure boxes. Render math via Draw.io MathJax (`math=1`) or Matplotlib `$...$` mathtext matching `notation-and-prose.md` (`\mathbf{}` matrices, `\boldsymbol{}` vectors, `\mathrm{}` roman subscripts/operators, `\,\mu\mathrm{m}`, `\times`, `\rightarrow`).
+4. **Visual anchors for unavoidable text-heavy frames**:
+   - Avoid multi-sentence walls of text. Whenever a conceptual frame (recap timeline, next-steps roadmap, or derivation/loss rationale) needs several points without an empirical plot, pair it with a simple box-and-arrow schematic so the core takeaway is immediately scannable.

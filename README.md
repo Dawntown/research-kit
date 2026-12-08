@@ -6,7 +6,7 @@ Copier template and universal agent/research standards repository for initializi
 
 - `.trellis/spec/research/` — project-agnostic research workflow specs (rules 1–15).
 - `.trellis/spec/project/index.md` — starter for project-specific overrides (never overwritten on `copier update`).
-- `.agents/skills/` — canonical universal skills (`weekly-report`, `flash-talk-slides`, `zotero-cli`, `brainstorming-research-ideas`, `hypothesis-generation`, `scientific-brainstorming`) with relative compatibility symlinks in `.claude/skills/`, `.zcode/skills/`, and `.github/skills/`.
+- `.agents/skills/` — canonical universal skills (`weekly-report`, `flash-talk-slides`, `paper-arch-figure`, `zotero-cli`, `brainstorming-research-ideas`, `hypothesis-generation`, `scientific-brainstorming`) with relative compatibility symlinks in `.claude/skills/`, `.zcode/skills/`, and `.github/skills/` (optional global companions: `drawio`, `drawio-academic-skills`, and explicit-trigger `diagram-design`).
 - `.agents/hooks.json` & `.agents/hooks/trellis-adapter.py` — Antigravity lifecycle hooks for Trellis.
 - `.cursor/rules/zotero-cli.mdc` — Cursor rule for Zotero CLI.
 - `templates/` — experiment entrypoints (`run.sh`, `runner.py`, `run.py`, `plan.md`, `result.md`, `idea.md`, `collect.ipynb`, `config/default.yaml`).
