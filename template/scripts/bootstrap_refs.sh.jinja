@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Bootstrap gitignored refs/myplotoolkits for plotting (Rule 9 / Rule 15).
+# Bootstrap gitignored refs/myplotoolkits for plotting and check external skill updates.
 # Usage:
-#   bash scripts/bootstrap_refs.sh          # symlink ../myplotoolkits if present, else git clone
-#   bash scripts/bootstrap_refs.sh --clone  # force fresh read-only clone from origin
+#   bash scripts/bootstrap_refs.sh                # setup refs + interactive skill check
+#   bash scripts/bootstrap_refs.sh --clone        # force fresh read-only clone from origin
+#   bash scripts/bootstrap_refs.sh --skip-skills  # skip upstream skill update check
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,23 +11,29 @@ TARGET="$REPO_ROOT/refs/myplotoolkits"
 SIBLING="$(cd "$REPO_ROOT/.." && pwd)/myplotoolkits"
 UPSTREAM="{{ myplotoolkits_repo }}"
 FORCE_CLONE=0
+SKIP_SKILLS=0
 
-if [[ "${1:-}" == "--clone" ]]; then
-  FORCE_CLONE=1
-fi
+for arg in "$@"; do
+  case "$arg" in
+    --clone) FORCE_CLONE=1 ;;
+    --skip-skills) SKIP_SKILLS=1 ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      exit 1
+      ;;
+  esac
+done
 
 mkdir -p "$REPO_ROOT/refs/tmp"
 
 if [[ -e "$TARGET" || -L "$TARGET" ]]; then
   if [[ -d "$TARGET/src" ]]; then
     echo "OK: refs/myplotoolkits already present ($(realpath "$TARGET"))"
-    exit 0
+  else
+    echo "ERROR: $TARGET exists but is missing src/; inspect manually." >&2
+    exit 1
   fi
-  echo "ERROR: $TARGET exists but is missing src/; inspect manually." >&2
-  exit 1
-fi
-
-if [[ "$FORCE_CLONE" -eq 0 && -d "$SIBLING/src" ]]; then
+elif [[ "$FORCE_CLONE" -eq 0 && -d "$SIBLING/src" ]]; then
   ln -s "$SIBLING" "$TARGET"
   echo "Linked $TARGET -> $SIBLING"
 else
@@ -35,3 +42,7 @@ else
 fi
 
 echo "Quick reference for agents: refs/myplotoolkits/AI_QUICK_REFERENCE.md"
+
+if [[ "$SKIP_SKILLS" -eq 0 && -f "$REPO_ROOT/scripts/sync_skills.py" ]]; then
+  python3 "$REPO_ROOT/scripts/sync_skills.py" --check --interactive || true
+fi

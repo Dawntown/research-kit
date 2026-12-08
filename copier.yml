@@ -32,3 +32,6 @@ myplotoolkits_repo:
   type: str
   help: Git URL of the standalone plotting standards package (bootstrapped into refs/myplotoolkits)
   default: https://github.com/Dawntown/myplotoolkits.git
+
+_tasks:
+  - "python3 scripts/sync_skills.py --check --interactive"

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "skills": {
+    "drawio": {
+      "type": "github_dir",
+      "repo": "bahayonghang/drawio-skills",
+      "branch": "main",
+      "path": "skills/drawio",
+      "pinned_commit": "f284c5dfdb5e162b1cc80d18c390f8419523da0a",
+      "pinned_date": "2026-08-24T05:03:12Z"
+    },
+    "drawio-academic-skills": {
+      "type": "github_dir",
+      "repo": "bahayonghang/drawio-skills",
+      "branch": "main",
+      "path": "skills/drawio-academic-skills",
+      "pinned_commit": "f284c5dfdb5e162b1cc80d18c390f8419523da0a",
+      "pinned_date": "2026-08-24T05:03:12Z"
+    },
+    "diagram-design": {
+      "type": "github_dir",
+      "repo": "cathrynlavery/diagram-design",
+      "branch": "main",
+      "path": "skills/diagram-design",
+      "pinned_commit": "94d1ef245b4dd71402480ec4ed4a0624b72e00e7",
+      "pinned_date": "2026-12-06T17:35:32Z",
+      "description_prefix": "EXPLICIT TRIGGER ONLY: Invoke ONLY when the user explicitly names diagram-design or /diagram-design for editorial/presentation result diagrams. Do NOT auto-trigger for paper architecture figures, conceptual schematics, or workflows (use paper-arch-figure / drawio-academic-skills instead). "
+    },
+    "humanizer": {
+      "type": "github_file",
+      "repo": "blader/humanizer",
+      "branch": "main",
+      "path": "SKILL.md",
+      "pinned_commit": "3e5f816b5609c4002aebb69f12c6476fe3347d0a",
+      "pinned_date": "2026-11-19T10:07:02Z"
+    },
+    "humanizer-zh": {
+      "type": "github_file",
+      "repo": "op7418/humanizer-zh",
+      "branch": "main",
+      "path": "SKILL.md",
+      "pinned_commit": "f4518a8eab97b8bfebc66a89d34320a89bef6930",
+      "pinned_date": "2026-09-23T02:24:26Z"
+    },
+    "brainstorming-research-ideas": {
+      "type": "github_dir",
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "branch": "main",
+      "path": "21-research-ideation/brainstorming-research-ideas",
+      "pinned_commit": "68cd476430e2e60d455e8b3b66e349e7eaa6ec5a",
+      "pinned_date": "2026-02-19T01:37:38Z"
+    },
+    "hypothesis-generation": {
+      "type": "github_dir",
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "branch": "main",
+      "path": "skills/hypothesis-generation",
+      "pinned_commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "pinned_date": "2026-10-01T17:15:40Z"
+    },
+    "scientific-brainstorming": {
+      "type": "github_dir",
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "branch": "main",
+      "path": "skills/scientific-brainstorming",
+      "pinned_commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "pinned_date": "2026-10-01T17:15:40Z"
+    },
+    "zotero-cli": {
+      "type": "cli_managed",
+      "update_hint": "zotero-mcp install-skill",
+      "note": "Managed locally by zotero-mcp CLI rather than GitHub polling."
+    }
+  }
+}
