@@ -141,6 +141,15 @@ def _resolve_repo_root(hook_input: dict[str, Any]) -> Path | None:
     return None
 
 
+def _is_trellis_initialized(repo_root: Path) -> bool:
+    """Return True only when Trellis runtime scripts or hooks exist in repo_root."""
+    if (repo_root / DIR_TRELLIS / "scripts").is_dir():
+        return True
+    if (repo_root / DIR_TRELLIS / "workflow.md").is_file():
+        return True
+    return any((repo_root / rel_dir).is_dir() for rel_dir in HOOK_SEARCH_DIRS)
+
+
 def _resolve_context_key(repo_root: Path, hook_input: dict[str, Any]) -> str | None:
     scripts_dir = repo_root / DIR_TRELLIS / "scripts"
     if str(scripts_dir) not in sys.path:
@@ -357,15 +366,18 @@ def handle_pre_invocation(hook_input: dict[str, Any], repo_root: Path) -> None:
         return
 
     context_key = _resolve_context_key(repo_root, hook_input)
+    dedup_key = context_key or f"conv:{hook_input.get('conversationId') or 'default'}"
     state_path: Path | None = None
-    if context_key and turn_token:
-        state_path = _turn_state_path(repo_root, context_key)
+    if turn_token:
+        state_path = _turn_state_path(repo_root, dedup_key)
         if _already_injected_turn(state_path, turn_token):
             _emit({})
             return
 
     script_path = _find_trellis_hook_script(repo_root, "inject-workflow-state.py")
     if script_path is None:
+        if state_path is not None and turn_token:
+            _record_injected_turn(state_path, turn_token, dedup_key)
         _emit(
             _inject_system_message(
                 "[Trellis hook warning] inject-workflow-state.py not found under "
@@ -384,8 +396,8 @@ def handle_pre_invocation(hook_input: dict[str, Any], repo_root: Path) -> None:
     breadcrumb, err = _run_trellis_script(
         script_path, repo_root, child_input, context_key, timeout_s=12
     )
-    if state_path is not None and context_key and turn_token:
-        _record_injected_turn(state_path, turn_token, context_key)
+    if state_path is not None and turn_token:
+        _record_injected_turn(state_path, turn_token, dedup_key)
 
     if err:
         _emit(_inject_system_message(f"[Trellis PreInvocation warning] {err}"))
@@ -408,7 +420,7 @@ def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     hook_input = _read_stdin_json()
     repo_root = _resolve_repo_root(hook_input)
-    if repo_root is None:
+    if repo_root is None or not _is_trellis_initialized(repo_root):
         _emit({})
         return 0
 

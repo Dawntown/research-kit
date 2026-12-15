@@ -54,6 +54,10 @@ def _http_get(url, headers=None, timeout=15):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.read()
+    except urllib.error.HTTPError as exc:
+        if exc.code in (403, 429):
+            raise OfflineError(f"GitHub API rate limit or HTTP {exc.code}: {exc.reason}") from exc
+        raise OfflineError(f"HTTP {exc.code}: {exc.reason}") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise OfflineError(str(exc)) from exc
 
@@ -99,7 +103,7 @@ def _apply_description_prefix(skill_dir, prefix):
         line = fm_lines[idx]
         if line.startswith("description:"):
             rest = line[len("description:"):].strip()
-            if rest in (">-", ">", "|-", "|"):
+            if rest in (">-", ">", ">+", "|-", "|", "|+", ""):
                 block_lines = []
                 idx += 1
                 while idx < len(fm_lines) and (fm_lines[idx].startswith((" ", "\t")) or not fm_lines[idx].strip()):
@@ -124,7 +128,7 @@ def _apply_description_prefix(skill_dir, prefix):
 
 
 def _ensure_symlinks(name):
-    """Create relative compatibility symlinks across host skill folders."""
+    """Create relative compatibility symlinks across host skill folders (copy fallback if unsupported)."""
     for rel_host in HOST_SKILL_DIRS:
         host_dir = REPO_ROOT / rel_host
         if not host_dir.is_dir():
@@ -137,7 +141,12 @@ def _ensure_symlinks(name):
             link_path.unlink()
         elif link_path.exists():
             continue
-        os.symlink(target, link_path)
+        try:
+            os.symlink(target, link_path)
+        except OSError:
+            src_dir = SKILLS_DIR / name
+            if src_dir.is_dir():
+                shutil.copytree(src_dir, link_path)
 
 
 def _download_tarball(repo, sha, cache_dir, tarball_cache, headers):
@@ -192,11 +201,20 @@ def _update_skill(name, entry, latest_sha, latest_date, cache_dir, tarball_cache
     subpath = entry["path"].strip("/")
     target_dir = SKILLS_DIR / name
 
+    prefix = entry.get("description_prefix", "")
     if stype == "github_file":
         url = f"https://raw.githubusercontent.com/{repo}/{latest_sha}/{subpath}"
         content = _http_get(url, headers=headers, timeout=30)
-        target_dir.mkdir(parents=True, exist_ok=True)
-        (target_dir / Path(subpath).name).write_bytes(content)
+        staging = cache_dir / f"stage_{name}"
+        if staging.exists():
+            shutil.rmtree(staging)
+        staging.mkdir(parents=True, exist_ok=True)
+        (staging / Path(subpath).name).write_bytes(content)
+        if prefix:
+            _apply_description_prefix(staging, prefix)
+        if target_dir.exists():
+            shutil.rmtree(target_dir)
+        shutil.move(str(staging), str(target_dir))
     elif stype == "github_dir":
         archive = _download_tarball(repo, latest_sha, cache_dir, tarball_cache, headers)
         staging = cache_dir / f"stage_{name}"
@@ -204,15 +222,14 @@ def _update_skill(name, entry, latest_sha, latest_date, cache_dir, tarball_cache
             shutil.rmtree(staging)
         staging.mkdir(parents=True)
         _extract_github_dir(archive, subpath, staging)
+        if prefix:
+            _apply_description_prefix(staging, prefix)
         if target_dir.exists():
             shutil.rmtree(target_dir)
         shutil.move(str(staging), str(target_dir))
     else:
         raise ValueError(f"unsupported skill type for update: {stype}")
 
-    prefix = entry.get("description_prefix", "")
-    if prefix:
-        _apply_description_prefix(target_dir, prefix)
     _ensure_symlinks(name)
     entry["pinned_commit"] = latest_sha
     entry["pinned_date"] = latest_date

@@ -8,8 +8,9 @@ description: >-
   next steps into presentation slides—even if they do not name Beamer or LaTeX.
   Checks the previous weekly report for continuity, follows the strict order
   Recap -> Method (standalone SVG/PDF big-picture diagram + core equations) ->
-  Data Source -> Side-by-side Figure/Table Results -> Next Steps, enforces one
-  message per slide, and flags missing experiments or evidence before drafting.
+  Data Source -> Results (on-demand figure, table, or side-by-side comparison;
+  defined metrics + intuitive raw/minimally-processed data view) -> Next Steps,
+  enforces one message per slide, and flags missing experiments or evidence before drafting.
   Don't use for single-paper lightning talks (use flash-talk-slides instead) or
   prose-only markdown lab logs.
 ---
@@ -19,9 +20,10 @@ description: >-
 Build a restrained, evidence-driven Beamer deck for a supervisor or group-meeting
 weekly update. It preserves the self-contained CUHK Beamer layout and claims
 discipline of `flash-talk-slides` while adapting the narrative to ongoing research:
-continuity from the last meeting, method before data and results, side-by-side
-quantitative evidence, one message per slide, brief next steps, and an explicit
-missing-experiment gate.
+continuity from the last meeting, method before data and results, defined
+metrics and intuitive data visualizations, one message per slide with on-demand
+layout (side-by-side only when needed for direct comparison), brief next steps,
+and an explicit missing-experiment gate.
 
 ## Runtime and paths
 
@@ -118,13 +120,10 @@ writing frames. Keep the main deck in this exact narrative order:
 4. **Data Source** (`data-source`) — **always placed before experimental results**.
    State the dataset(s), source/citation or local data record, sample/cell counts,
    conditions/splits, and key caveats before showing any result plot or table.
-5. **Results** (`result-1`, `result-2`, ...) — present each empirical finding with
-   **figure and table (or figure + structured quantitative readout) side by side**
-   in a two-column layout. **Every figure slide must explicitly explain the
-   meaning of its x-axis and y-axis** (including categorical tick labels,
-   abbreviations, and units) via concise prose, legend/key, or `\slidenote{...}`.
-   If crowded, paginate onto sequential slides (`result-Xa`, `result-Xb`) rather
-   than shrinking fonts, keeping the same core message grouped together.
+5. **Results** (`result-1`, `result-2`, ...; optionally preceded by a compact `eval-metrics` slide defining shared metrics) — keep **one message per slide** and choose the layout **on demand** around that message: a single focused plot, a single compact table, or a two-column side-by-side layout **only** when direct visual comparison requires placing panels/tables together.
+   - **Define & explain metrics before numbers**: before reporting metric values, concisely state what each metric computes (granularity, direction $\uparrow/\downarrow$, null baseline reference) and give an intuitive plain-language explanation of what property it evaluates (on an `eval-metrics` frame when shared across slides, or right above the numbers).
+   - **Intuitive data visualization**: include at least one intuitive visualization on raw or minimally processed data (e.g., raw/`log1p` distributions, pred-vs-obs scatters, spatial maps, trajectories, or UMAP / t-SNE / model latent-space projections) alongside scalar summaries, and avoid arbitrary `pass/fail` thresholds—frame early progress against a principled null baseline (across multiple seeds or splits) and later comparisons against simple/competing baselines (focused on declared advantage metrics).
+   - **Every figure slide must explicitly explain the meaning of its x-axis and y-axis** (including categorical tick labels, abbreviations, and units) via concise prose, legend/key, or `\slidenote{...}`. If crowded, paginate onto sequential slides (`result-Xa`, `result-Xb`) rather than shrinking fonts, keeping the same core message grouped together.
 6. **Next Steps** (`next-steps`) — 1 concise frame with prioritized next actions,
    verification criteria, and open questions/decisions for the advisor.
 7. **References** (if cited) + optional **Appendix** (`\appendix`, backup
@@ -223,6 +222,7 @@ Read [assets/template.tex](assets/template.tex) for the available macros:
 | `\slidenote{text}` | Frame-bottom footnote (`\footnote[frame]{...}`) for secondary caveats/provenance |
 | `goldvertblock` | Single-sentence frame takeaway (restrained left accent bar) |
 | `bluevertblock` | Assumption, scope limit, or caveat block |
+| `\paramp{}` / `\paramy{}` | Learned parameters (purple) / estimated quantity (gold) in equations |
 | `\supcf{key}` | Compact superscript author-year citation via `biber` |
 
 ## 5. Compile, audit, and visually inspect
@@ -257,7 +257,7 @@ isolated temporary directory when `.bbl` has been cleaned).
 
 Render pages to PNG into a temporary directory (e.g., `/tmp`) with
 `pdftoppm -png -r 150 "<deck>.pdf" "/tmp/wr_page"`, inspect representative pages
-(especially the big-picture diagram, side-by-side results, and footnoted frames)
+(especially the big-picture diagram, key result slides, and footnoted frames)
 with the image viewer to verify zero overlap, clean margins, and legible
 figures/tables, and delete the temporary PNGs after inspection.
 

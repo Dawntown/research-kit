@@ -45,7 +45,7 @@ be able to scan a frame and see what the model is fitting versus what it is give
 
 **Watch for inherited mistakes.** Existing decks can use `\bm{}` for matrices as
 well as vectors. When borrowing frames, follow these rules rather than copying
-inconsistent notation. Project-specific examples are in `project-conventions.md`.
+inconsistent notation.
 
 ## Prose: use the paper's own words
 

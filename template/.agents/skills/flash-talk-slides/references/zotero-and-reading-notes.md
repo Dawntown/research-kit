@@ -26,23 +26,20 @@ creators, child-note count, and a `zotero://select/library/items/<key>` URI.
 Check both the exit code and JSON `count`/`items`. The script returns exit code 0
 with `count: 0` for no matches; this is an absent-paper blocker, not success.
 
-**Handle duplicates deliberately.** The library contains preprint and published
-versions of the same work, and both match a title search — TxPert matches a preprint
-(`DSH5VC2Q`) and a Nature Biotechnology article (`IGMH25XZ`). When more than one
-candidate comes back:
+**Handle duplicates deliberately.** When a library contains both preprint and
+published versions of the same work and more than one candidate comes back:
 
-- If the deck's `ref.bib` already cites one of them, match that one.
+- If `references.bib` already cites one of them, match that one.
 - Otherwise prefer the **published version** for a talk.
 - If neither rule decides it, **ask** rather than picking silently. Attaching a deck to
   the wrong entry is worse than a question.
 
-**Block on missing sources.** If the library is missing/unreadable, lookup fails,
-the paper is absent, or its original text cannot be read, report the exact problem
-and pause. Wait for the user to restore access or provide or confirm a readable
-original paper. Do not silently proceed from metadata, an abstract, a reading note,
-or an automatically downloaded substitute. A user-supplied direct paper can resolve
-the source blocker; if Zotero remains unavailable, report that gap and omit unknown
-Zotero flags/fields. Never invent an item key.
+**Fallback to `refs/` and `refs/tmp/`.** If Zotero itself is missing or errors, report
+the problem first. When Zotero has no local original PDF/HTML, follow
+`.trellis/spec/research/writing.md` Rule 10: reuse a matching file in `refs/` or
+download the primary publication/preprint PDF unchanged to `refs/tmp/<short>.pdf`.
+Pause only if no readable original text can be obtained from Zotero, `refs/`, or
+primary download. Never invent an item key or citation key.
 
 ## Linking the outputs
 
@@ -62,30 +59,20 @@ Both artifacts carry the Zotero key:
 - **The reading note**: a `zotero:` field in the frontmatter and the select URI in the
   body.
 
-## The reading note draft
+## Optional reading note draft
 
-Locate Xiaocheng-Wiki at its known/configured path, normally
-`~/manuscripts/Xiaocheng-Wiki`. If it exists, write normally to
-`references/<slug>.md` and report the full resolved note path before writing and
-at handoff. Follow the vault's instructions and schema. If the vault is missing or
-inaccessible, report the checked path and pause until the user chooses a note
-destination. Do not automatically place the note beside the deck, create a new
-vault, or skip it. A destination already explicitly chosen by the user is valid;
-report it and use its existing schema.
+Write a reading-note draft only when the user explicitly requests one and provides
+a local `--note` destination (accessing an Obsidian Wiki vault requires explicit user
+invocation of a `wiki-*` skill under `.trellis/spec/research/growth.md` Rule 13).
 
-Xiaocheng-Wiki reference notes have frontmatter
-carrying `title`, `category: reference`, `summary`, `tags`, `sources`, `created`,
-`updated`, and a `provenance` block. Match the destination's existing schema; the
-following is an example for that vault. Omit unavailable Zotero fields. Populate
-provenance scores only if the destination defines their meaning, rather than
-inventing numeric confidence values:
+If writing a local note draft, keep YAML frontmatter structured cleanly:
 
 ```markdown
 ---
 title: <Paper short title>
 category: reference
 summary: >-
-  <1-2 sentences, ≤200 chars>
+  <1-2 sentences, <=200 chars>
 tags:
   - research
   - reference
@@ -98,7 +85,7 @@ updated: <ISO-8601>
 provenance:
   extracted: 0.X
   inferred: 0.X
-ambiguous: 0.X
+  ambiguous: 0.X
 ---
 
 # <Title>

@@ -4,12 +4,17 @@ Research repository initialized from `research-kit`.
 
 ## Quick start
 
-1. Bootstrap local plotting toolkit (`refs/myplotoolkits`):
+1. Create the main project environment (`{{ project_slug }}`, prefer `conda`, fall back to `micromamba`):
+   ```bash
+   conda env create -f environment.yml
+   # or: micromamba create -f environment.yml
+   ```
+2. Bootstrap local plotting toolkit (`refs/myplotoolkits`) and check external skill updates:
    ```bash
    bash scripts/bootstrap_refs.sh
    ```
-2. Put project-specific guidelines, dataset caveats, or collaborator boundaries in `.trellis/spec/project/index.md` (kept separate from the synced `.trellis/spec/research/` layer).
-3. Update universal specs, templates, and skills from `research-kit`:
+3. Put project-specific guidelines, dataset caveats, or collaborator boundaries in `.trellis/spec/project/index.md` (kept separate from the synced `.trellis/spec/research/` layer).
+4. Update universal specs, templates, and skills from `research-kit`:
    ```bash
    uvx copier update --defaults
    ```

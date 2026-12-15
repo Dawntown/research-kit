@@ -57,9 +57,13 @@ architecture:
 
 ## 3. Math Notation Gate (Mandatory Across Draw.io and Matplotlib)
 
-Never emit bare ASCII math tokens such as `A_b`, `C^d`, `r0`, `um`, `->`, or
-`beta=0.5` in diagram text. Match `weekly-report` and `flash-talk-slides`
-`notation-and-prose.md` exactly (see [references/math-in-diagrams.md](references/math-in-diagrams.md)):
+Never emit bare ASCII math tokens such as `A_b`, `C^d`, `um`, or `->` in diagram text.
+Match `weekly-report` and `flash-talk-slides` `notation-and-prose.md` (see
+[references/math-in-diagrams.md](references/math-in-diagrams.md)): Beamer equations
+wrap learned parameters in `\paramp{}` (purple) and estimated quantities in
+`\paramy{}` (gold), while standalone Draw.io / Matplotlib diagrams render math via
+MathJax / mathtext (optionally matching `#750F6D` / `#DDA300` accents when mirroring
+slide equations):
 
 - **Matrices / tensors**: `\mathbf{A}`, `\mathbf{D}_s^m`
 - **Vectors**: `\boldsymbol{u}^P`, `\boldsymbol{s}_i^H` (`\bm{}` in LaTeX/MathJax,

@@ -14,15 +14,13 @@ reports (carry over symbols from last week unless explicitly revising them):
 | Vector extracted from a matrix | uppercase Latin in `\bm{}` with index | `\bm{A}_{\cdot,j}` |
 | Vector | lowercase Latin in `\bm{}` | `\bm{x}`, `\bm{z}`, `\bm{h}_t` |
 | Scalar | plain lowercase | `n`, `d`, `\lambda` |
-| Parameters | Greek (plain monochrome) | `\theta`, `\bm{\theta}`, `\eta` |
+| Parameters | Greek (use `\paramp{}` for learned, `\paramy{}` for estimated) | `\paramp{\theta}`, `\paramp{\bm{\theta}}`, `\paramy{\hat{\bm{y}}}` |
 | Sets | `\mathcal{}` | `\mathcal{C}`, `\mathcal{N}_i`, `\mathcal{G}` |
 | Random variable | uppercase regardless of dimension | `X`, `\bm{Z}_i`, `\mathbb{E}[X]` |
 
 Rules:
 
-- **Monochrome math**: keep equations clean black/ink without decorative text
-  colors. Use `\underbrace{...}_{\text{role}}` or concise symbol definitions
-  below the equation instead of color-coding terms.
+- **Parameter colouring in equations**: wrap learned/free parameters in `\paramp{}` (purple) and estimated target quantities in `\paramy{}` (gold) so readers can distinguish what is fitted from what is predicted; keep surrounding body prose monochrome (`\textbf{}` / `\emph{}` only) and avoid decorative colors outside equations. Use `\underbrace{...}_{\text{role}}` or concise symbol definitions below the equation.
 - **Fewest sufficient equations**: show only the equations that define the
   mechanism or estimator under discussion. Name standard machinery (e.g.,
   "Dirichlet-multinomial likelihood", "variational ELBO") rather than expanding

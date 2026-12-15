@@ -128,12 +128,8 @@ Hard cap 5 frames. Criteria for what belongs:
 
 Do not put there: anything the main talk needs, or anything the audience already knows.
 Appendix frames are excluded from the timing budget but are part of the file, so they
-should be self-contained and readable without narration.
-
-The repo's `slides/techniques/` files (OT, DDPM, causal concepts, hypergraphs) are
-good models for appendix frame style. Reuse an existing technique file by copying the
-relevant frames after the deck's `\appendix` rather than re-deriving them. Omit a
-`\section{Backup}` header so it does not repeat across appendix pages.
+should be self-contained and readable without narration. Omit a `\section{Backup}`
+header so it does not repeat across appendix pages.
 
 ## Equation style
 

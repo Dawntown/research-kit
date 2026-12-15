@@ -47,59 +47,50 @@ affect the output:
 - Source: PDF/HTML path, URL, DOI/arXiv ID, or pasted text.
 - Direction: paper → slides, or existing reading note → slides. A user note fixes
   the argument, emphasis, and notation; read the paper to fill gaps.
-- A lowercase slug such as `saffron`, raw-materials folder, slide `.tex` path, and
-  reading-note destination. Use established paths for the deck and raw materials;
-  resolve the note destination using the mandatory check below.
+- A lowercase slug such as `saffron`, figure folder, slide `.tex` path, and
+  optional reading-note destination. Use established project paths (`ideas/<slug>/report/figs/`
+  and `references.bib`).
 
-For PerturbSDE-paper, use
-[references/project-conventions.md](references/project-conventions.md). Other
-projects use their own deck/figure paths and metadata. The following note and
-source checks apply in every project and precede scaffolding or drafting.
+**Reading-note destination.** Only write a reading-note Markdown file when the user
+explicitly supplies a local `--note` path or requests a project-local note draft.
+Obsidian Wiki access is governed by `.trellis/spec/research/growth.md` Rule 13:
+never auto-probe or write to a personal vault without explicit user invocation of
+a `wiki-*` skill.
 
-**Reading-note destination.** Locate Xiaocheng-Wiki using its known/configured path
-(normally `~/manuscripts/Xiaocheng-Wiki`). When the vault exists, write the note
-normally to `references/<slug>.md`, following its instructions and schema, and
-report the resolved absolute note path before writing and at handoff. If the vault
-is missing or inaccessible, report the checked path and **pause**. Wait for the
-user to choose a destination; do not silently use the deck's folder, create a new
-vault, or omit the note. An explicitly chosen alternative destination resolves this
-check; report that path as well.
-
-**Zotero and original text.** Always look up the paper in the local Zotero library
-or a configured Zotero connector before drafting:
+**Zotero and original text.** Search local Zotero first (`zotero-cli` or `zotero_find.py`):
 
 ```bash
 python3 "$SKILL_DIR/scripts/zotero_find.py" --title "<paper title>"
 # For a non-default library, add --db "/path/to/zotero.sqlite".
 ```
 
-Lookup is read-only. Prefer the entry already cited by the deck, then the published
+Lookup is read-only. Prefer the entry already cited by `references.bib`, then the published
 version; ask if duplicates remain ambiguous. Check both command success and the
-returned JSON `count`/`items`; exit code 0 with no items is an absent paper, not a
-successful match. A missing/unreadable library, failed
-lookup, absent paper, or inaccessible original text is a **blocker**: tell the user
-which check failed and **pause**. Wait for the user to restore access or provide or
-confirm a readable copy of the original paper before resuming. Do not automatically
-bypass a failed Zotero check by downloading another source. Metadata, an abstract,
-or a reading note alone does not replace the original text. If the user resolves
-the blocker with a direct paper copy while Zotero remains unavailable, report the
-Zotero gap and omit unknown keys rather than inventing them. Read
+returned JSON `count`/`items`; exit code 0 with no items means absent from Zotero,
+not a lookup error. If Zotero itself is unreadable or errors, report that failure
+before proceeding. When Zotero has no local original PDF/HTML, follow
+`.trellis/spec/research/writing.md` Rule 10: reuse a matching file in `refs/`, or
+download the primary publication/preprint PDF unchanged to `refs/tmp/<short>.pdf`
+(keep `$FIGDIR` for cropped panels, not raw paper downloads). Pause only if no
+readable original text can be obtained from Zotero, `refs/`, or primary download.
+Metadata, an abstract, or a reading note alone does not replace the original text;
+never invent citation keys or item keys. Read
 [references/zotero-and-reading-notes.md](references/zotero-and-reading-notes.md)
 for lookup options, provenance links, and the note template.
 
 ## 2. Read the paper and select evidence
 
-Download a remote paper once into the resolved raw-materials folder; reuse local
-sources. Verify it is a PDF rather than an HTML error page. For HTML, read captions
-and find the PDF through page metadata or links.
+Download a remote paper once into `refs/tmp/` (not `$FIGDIR`); reuse local Zotero
+attachments or `refs/` sources. Verify it is a PDF rather than an HTML error page.
+For HTML, read captions and find the PDF through page metadata or links.
 
 ```bash
-# FIGDIR and SHORT are resolved project paths/slug, not skill paths.
-mkdir -p "$FIGDIR"
-curl -fL -o "$FIGDIR/$SHORT.pdf" "<pdf-url>"
-file "$FIGDIR/$SHORT.pdf"
-pdftotext -layout "$FIGDIR/$SHORT.pdf" "$FIGDIR/$SHORT.txt"
-pdfimages -list "$FIGDIR/$SHORT.pdf" | head -40
+# Put downloaded raw paper PDFs in refs/tmp/, and cropped panels in FIGDIR.
+mkdir -p refs/tmp "$FIGDIR"
+curl -fL -o "refs/tmp/$SHORT.pdf" "<pdf-url>"
+file "refs/tmp/$SHORT.pdf"
+pdftotext -layout "refs/tmp/$SHORT.pdf" "refs/tmp/$SHORT.txt"
+pdfimages -list "refs/tmp/$SHORT.pdf" | head -40
 ```
 
 Read the abstract, main results, and model/methods before planning frames. Identify

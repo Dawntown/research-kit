@@ -66,7 +66,13 @@ STAGE_LABELS = {
 
 
 def strip_comments(text):
-    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("%"))
+    """Strip full-line and unescaped inline LaTeX comments."""
+    cleaned = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("%"):
+            continue
+        cleaned.append(re.sub(r"(?<!\\)%.*", "", line))
+    return "\n".join(cleaned)
 
 
 def split_document(text):
@@ -75,6 +81,44 @@ def split_document(text):
         return text, "", ""
     main, sep, appendix = body.partition(r"\appendix")
     return preamble, main, appendix if sep else ""
+
+
+def _extract_frame_title(frame_content):
+    """Extract balanced-brace {title} after optional [opts], returning (title, body_start)."""
+    idx = 0
+    n = len(frame_content)
+    while idx < n and frame_content[idx].isspace():
+        idx += 1
+    if idx < n and frame_content[idx] == "[":
+        depth = 0
+        while idx < n:
+            if frame_content[idx] == "[":
+                depth += 1
+            elif frame_content[idx] == "]":
+                depth -= 1
+                if depth == 0:
+                    idx += 1
+                    break
+            idx += 1
+        while idx < n and frame_content[idx].isspace():
+            idx += 1
+    if idx >= n or frame_content[idx] != "{":
+        return "", 0
+    start = idx + 1
+    depth = 0
+    while idx < n:
+        ch = frame_content[idx]
+        if ch == "\\" and idx + 1 < n:
+            idx += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return frame_content[start:idx].strip(), idx + 1
+        idx += 1
+    return "", 0
 
 
 def extract_frames(section_text):
@@ -90,9 +134,7 @@ def extract_frames(section_text):
         end_idx = rest.find(r"\end{frame}")
         frame_content = rest[:end_idx] if end_idx != -1 else rest
 
-        m_title = re.match(r"(?:\[[^\]]*\])?\{([^}]*)\}", frame_content)
-        title = m_title.group(1).strip() if m_title else ""
-        body_start = m_title.end() if m_title else 0
+        title, body_start = _extract_frame_title(frame_content)
         body = frame_content[body_start:]
         is_title = r"\titlepage" in body
         is_refs = r"\printbibliography" in body or "allowframebreaks" in frame_content[:40]
@@ -235,7 +277,10 @@ def audit_diagrams(deck, text, main_frames, appendix_frames, out):
         has_tikz = r"\begin{tikzpicture}" in code
         has_ext_fig = bool(re.search(r"\\(?:figph|includegraphics)", code))
 
-        if "model" in slug and not has_ext_fig and not has_tikz:
+        is_ext_model_card = (f in appendix_frames and "model" in slug) or any(
+            tok in slug for tok in ("ext-model", "external-model", "model-card", "appendix-model")
+        )
+        if is_ext_model_card and not has_ext_fig and not has_tikz:
             out.append((
                 "diagrams",
                 f"external model card '{f['title']}' lacks an architecture diagram",
@@ -392,7 +437,7 @@ def audit_preamble(preamble, text, out):
 
     for m in re.finditer(r"\\(?:newcommand|newrobustcmd)\*?\{?\\([\w@]+)\}?", preamble):
         name = m.group(1)
-        if name in ("showfigcaptions", "hidefigcaptions", "supcfyear", "mkbibsupcf"):
+        if name in ("showfigcaptions", "hidefigcaptions", "supcfyear", "mkbibsupcf", "paramp", "paramy"):
             continue
         if not used_after(name, m):
             out.append((

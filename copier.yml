@@ -6,6 +6,7 @@ _skip_if_exists:
   - README.md
   - inbox.md
   - references.bib
+  - environment.yml
   - ".trellis/spec/project/**"
 
 project_name:
@@ -16,12 +17,22 @@ project_name:
 project_slug:
   type: str
   help: Lowercase hyphenated repository/project slug
-  default: "{{ project_name.lower().replace(' ', '-') }}"
+  default: "{{ project_name.lower() | regex_replace('[^a-z0-9]+', '-') | trim('-') }}"
 
 author_name:
   type: str
   help: Default author name for slides and templates
   default: Xiaocheng Zhou
+
+affiliation:
+  type: str
+  help: Full institution/affiliation in LaTeX for slide title pages
+  default: 'Department of Statistics and Data Science,\\ The Chinese University of Hong Kong'
+
+short_affiliation:
+  type: str
+  help: Short affiliation for slide footlines
+  default: STA, CUHK
 
 research_domain:
   type: str
@@ -32,6 +43,3 @@ myplotoolkits_repo:
   type: str
   help: Git URL of the standalone plotting standards package (bootstrapped into refs/myplotoolkits)
   default: https://github.com/Dawntown/myplotoolkits.git
-
-_tasks:
-  - "python3 scripts/sync_skills.py --check --interactive"

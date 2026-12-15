@@ -82,6 +82,44 @@ def audit_timing(text, out):
                         "either an unmarked frame sits here, or the slots need renumbering"))
 
 
+def _extract_frame_title(frame_content):
+    """Extract balanced-brace {title} after optional [opts], returning title string."""
+    idx = 0
+    n = len(frame_content)
+    while idx < n and frame_content[idx].isspace():
+        idx += 1
+    if idx < n and frame_content[idx] == "[":
+        depth = 0
+        while idx < n:
+            if frame_content[idx] == "[":
+                depth += 1
+            elif frame_content[idx] == "]":
+                depth -= 1
+                if depth == 0:
+                    idx += 1
+                    break
+            idx += 1
+        while idx < n and frame_content[idx].isspace():
+            idx += 1
+    if idx >= n or frame_content[idx] != "{":
+        return ""
+    start = idx + 1
+    depth = 0
+    while idx < n:
+        ch = frame_content[idx]
+        if ch == "\\" and idx + 1 < n:
+            idx += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return frame_content[start:idx].strip()
+        idx += 1
+    return ""
+
+
 def audit_frames(text, out):
     body = text.split(r"\begin{document}", 1)[-1]
     appendix = body.split(r"\appendix", 1)[-1] if r"\appendix" in body else ""
@@ -100,8 +138,8 @@ def audit_frames(text, out):
         tail = re.split(r"\n(?![ \t]*%|\s*$)", head)[-1]
         if marker.search(tail):
             continue
-        title = re.match(r"(?:\[[^\]]*\])?\{([^}]*)\}", main[m.end():])
-        label = title.group(1) if title and title.group(1).strip() else "(title frame)"
+        title = _extract_frame_title(main[m.end():])
+        label = title if title else "(title frame)"
         # The References frame is generated, not authored, and is deliberately
         # outside the budget -- it is not a content frame with a missing marker.
         if "allowframebreaks" in main[m.start():m.end() + 60] or "printbibliography" in \
@@ -131,13 +169,12 @@ def audit_claims(text, out):
     main = body.split(r"\appendix", 1)[0]
     frames = re.split(r"\\begin\{frame\}", main)[1:]
     for i, f in enumerate(frames):
-        title = re.match(r"(?:\[[^\]]*\])?\{([^}]*)\}", f)
-        name = title.group(1) if title and title.group(1).strip() else f"(untitled frame {i})"
+        title = _extract_frame_title(f)
+        name = title if title else f"(untitled frame {i})"
         body_f = f.split(r"\end{frame}")[0]
         # Title/reference frames are exempt: they carry no argument of their own
         # or are generated, so there is no claim to state.
-        if re.match(r"^\s*(\\titlepage|\\printbibliography)", body_f) or not (
-                title and title.group(1).strip()):
+        if re.match(r"^\s*(\\titlepage|\\printbibliography)", body_f) or not title:
             continue
         if len(body_f.strip()) > 120 and "vertblock" not in body_f:
             out.append(("claims", f"'{name}' has no goldvertblock",
@@ -145,9 +182,13 @@ def audit_claims(text, out):
 
 
 def strip_comments(text):
-    """Drop LaTeX comment lines, so doc examples ([width]{file}{text}) are not
-    mistaken for real calls."""
-    return "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("%"))
+    """Drop LaTeX full-line and unescaped inline comments."""
+    cleaned = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("%"):
+            continue
+        cleaned.append(re.sub(r"(?<!\\)%.*", "", line))
+    return "\n".join(cleaned)
 
 
 def audit_preamble(text, out):
@@ -166,8 +207,17 @@ def audit_preamble(text, out):
                 return True
         return False
 
+    EXEMPT_MACROS = {
+        "gene", "paramp", "paramy", "supcfyear", "mkbibsupcf",
+        "showfigcaptions", "hidefigcaptions", "figdir", "figph",
+    }
+    EXEMPT_ENVS = {"vertlineblock", "goldvertblock", "bluevertblock", "keybox", "notebox"}
+    EXEMPT_COLORS = {"cuhkpurple", "cuhkgold", "myblue", "mygreen", "deepred"}
+
     for m in re.finditer(r"\\(?:newcommand|newrobustcmd)\*?\{?\\([\w@]+)\}?", preamble):
         name = m.group(1)
+        if name in EXEMPT_MACROS:
+            continue
         if not used_after_definition(name, m):
             out.append(("preamble", f"\\{name} is defined but never used",
                         "dead preamble propagates into every deck scaffolded from this"))
@@ -180,11 +230,15 @@ def audit_preamble(text, out):
 
     for m in re.finditer(r"\\new(?:tcolorbox|environment)\{([\w@]+)\}", preamble):
         name = m.group(1)
+        if name in EXEMPT_ENVS:
+            continue
         if f"\\begin{{{name}}}" not in code:
             out.append(("preamble", f"environment '{name}' is defined but never used", ""))
 
     for m in re.finditer(r"\\definecolor\{([\w@]+)\}", preamble):
         name = m.group(1)
+        if name in EXEMPT_COLORS:
+            continue
         if not re.search(re.escape(name), code):
             out.append(("preamble", f"color '{name}' is defined but never used", ""))
 
@@ -192,8 +246,6 @@ def audit_preamble(text, out):
     pkgs = {m.group(1): m.group(0)
             for m in re.finditer(r"\\usepackage(?:\[[^\]]*\])?\{([\w,-]+)\}", preamble)}
     KNOWN = {
-        "pifont": (r"\\ding\{", "dingbat glyphs"),
-        "booktabs": (r"\\(?:top|mid|bottom)rule|\\tabular", "rule-based tables"),
         "xstring": (r"\\Str\w+", "string manipulation"),
         "graphicx": (r"\\includegraphics", "including images"),
     }

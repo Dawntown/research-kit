@@ -18,7 +18,7 @@ Status: <capture | framing | testing | verified | stopped>
 
 ## Next step
 
-<The smallest experiment that can distinguish right from wrong.>
+<The smallest experiment to test whether real signal exists over a principled null baseline (or to test the next baseline tier).>
 
 ## Decisions
 

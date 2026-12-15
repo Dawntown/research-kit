@@ -2,6 +2,7 @@
 """Instantiate the bundled flash-talk template using only Python's standard library."""
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -41,7 +42,21 @@ def relative_path(path, directory):
     return value
 
 
+def load_defaults():
+    """Load author and affiliation defaults rendered into assets/defaults.json if present."""
+    path = ASSETS / "defaults.json"
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except (OSError, ValueError):
+            pass
+    return {}
+
+
 def parse_args():
+    defaults = load_defaults()
     parser = argparse.ArgumentParser(
         description="Create a self-contained Beamer flash-talk draft and copy its theme assets.",
         epilog=(
@@ -55,7 +70,17 @@ def parse_args():
     parser.add_argument("output", help="output .tex file")
     parser.add_argument("--figdir", help="paper PDF and figure folder")
     parser.add_argument("--bib", help="bibliography file")
-    parser.add_argument("--author", default="Xiaocheng Zhou", help="author in LaTeX notation")
+    parser.add_argument("--author", default=defaults.get("author_name", "Xiaocheng Zhou"), help="author in LaTeX notation")
+    parser.add_argument("--short-author", help="short author for footline (defaults to --author)")
+    parser.add_argument(
+        "--institute",
+        default=defaults.get(
+            "affiliation",
+            r"Department of Statistics and Data Science,\\ The Chinese University of Hong Kong",
+        ),
+        help="institute in LaTeX notation",
+    )
+    parser.add_argument("--short-institute", default=defaults.get("short_affiliation", "STA, CUHK"), help="short institute for footline")
     parser.add_argument("--zotero-key", help="Zotero item key for the source comment header")
     parser.add_argument("--note", help="reading-note path for the source comment header")
     parser.add_argument("--force", action="store_true", help="replace an existing deck")
@@ -64,8 +89,13 @@ def parse_args():
         parser.error("short must contain lowercase letters/digits separated by single hyphens")
     if Path(args.output).suffix.lower() != ".tex":
         parser.error("output must be a .tex file")
-    if any("\n" in value or "\r" in value for value in (args.author, args.zotero_key or "")):
-        parser.error("author and Zotero key must each fit on one line")
+    if any("\n" in value or "\r" in value for value in (
+        args.author,
+        args.short_author or "",
+        args.short_institute,
+        args.zotero_key or "",
+    )):
+        parser.error("author, short-author, short-institute, and Zotero key must each fit on one line")
     return parser, args
 
 
@@ -79,25 +109,21 @@ def main():
             parser.error(f"output is not a regular file: {output}")
 
         ancestors = project_ancestors(output.parent)
-        figure_root = next(
-            (directory / "figcodes" / "figs" for directory in ancestors
-             if (directory / "figcodes" / "figs").is_dir()),
-            output.parent / "figs",
-        )
-        figdir = absolute_path(args.figdir) if args.figdir else figure_root / args.short
+        figdir = absolute_path(args.figdir) if args.figdir else output.parent / "figs" / args.short
 
-        # A repository's shared ref.bib takes precedence over deck-local fallbacks.
+        # Prefer repository-root references.bib over local fallbacks.
         candidates = []
         if (ancestors[-1] / ".git").exists():
-            candidates.append(ancestors[-1] / "ref.bib")
+            for name in ("references.bib", "ref.bib", "reference.bib"):
+                candidates.append(ancestors[-1] / name)
         candidates.extend(
             directory / name
             for directory in ancestors
-            for name in ("ref.bib", "reference.bib")
+            for name in ("references.bib", "ref.bib", "reference.bib")
         )
         bibliography = absolute_path(args.bib) if args.bib else next(
             (candidate for candidate in candidates if candidate.is_file()),
-            output.parent / "reference.bib",
+            output.parent / "references.bib",
         )
         if bibliography.exists() and not bibliography.is_file():
             parser.error(f"bibliography is not a regular file: {bibliography}")
@@ -106,6 +132,7 @@ def main():
         if bibliography == output:
             parser.error("bibliography and output must be different files")
 
+        short_author = args.short_author or args.author
         replacements = {
             "@@SHORT@@": args.short,
             "@@SHORTTITLE@@": args.short,
@@ -114,6 +141,9 @@ def main():
             "@@FIGDIR@@": relative_path(figdir, output.parent),
             "@@BIBFILE@@": relative_path(bibliography, output.parent),
             "@@AUTHOR@@": args.author,
+            "@@SHORTAUTHOR@@": short_author,
+            "@@INSTITUTE@@": args.institute,
+            "@@SHORTINSTITUTE@@": args.short_institute,
         }
         note = relative_path(absolute_path(args.note), output.parent) if args.note else None
         template = (ASSETS / "template.tex").read_text(encoding="utf-8")

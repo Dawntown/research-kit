@@ -6,7 +6,7 @@ alwaysApply: false
 # Zotero from the shell
 
 `zotero-cli` reaches a Zotero library directly. Prefer it over the Zotero MCP
-server when you have shell access: the MCP server's tool schemas cost ~14k
+server when you have shell access: the MCP server's tool schemas cost ~13k
 tokens of context on every request whether or not you use them, while this
 costs only what you actually run.
 
@@ -118,6 +118,8 @@ zotero-cli --json get collection-items QS7TQPPA --limit 100 --offset 100
 Keep going until `data.count` is less than `--limit`.
 
 ## Writing
+
+> Project gate: In this repository, importing items or writing notes/annotations into Zotero requires an explicit user request (`.trellis/spec/research/writing.md` Rule 10).
 
 Write commands report what they did as text under `data.text`.
 

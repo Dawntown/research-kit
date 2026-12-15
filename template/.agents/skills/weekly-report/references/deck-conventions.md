@@ -32,15 +32,8 @@ happened? What happens next?* Keep the main deck in this order:
    experimental results**. Name the dataset(s), origin/citation or local data
    record, sample/cell/gene counts, perturbation/time structure, and train/test
    split so every subsequent plot has clear ground truth and scope.
-5. **Results** (`result-1`, `result-2`, ...) — one empirical finding per slide,
-   using **figure and table side by side** (or figure + compact quantitative
-   readout) in a two-column layout. Every figure slide must explicitly state
-   the meaning of its **x-axis and y-axis** (including categorical tick labels,
-   abbreviations, and units) on that slide (concise prose, table key, or
-   `\slidenote{...}`). Distinguish completed empirical results from planned
-   checks.
-6. **Next Steps** (`next-steps`) — brief, concrete next actions (2–4 numbered
-   items) plus any decision or feedback needed from the advisor.
+5. **Results** (`result-1`, `result-2`, ...; optionally preceded by `eval-metrics` when multiple slides share metrics) — one empirical finding per slide, laying out each slide **on demand** around that single message: a single focused plot, a single compact table, or a two-column side-by-side layout **only** when direct visual comparison requires placing elements side by side. Before reporting metric values, concisely define each metric (granularity, $\uparrow/\downarrow$, null baseline reference) and explain intuitively what property it evaluates. Pair scalar summaries with at least one intuitive visualization on raw or minimally processed data (e.g., raw/`log1p` distributions, pred-vs-obs scatters, spatial maps, trajectories, or UMAP / t-SNE / latent-space projections). Every figure slide must explicitly state the meaning of its **x-axis and y-axis** (including categorical tick labels, abbreviations, and units) on that slide (concise prose, table key, or `\slidenote{...}`). Distinguish completed empirical results from planned checks.
+6. **Next Steps** (`next-steps`) — brief, concrete next actions (2–4 numbered items) specifying baseline tier (`null` / `simple` / `competing`) and directional predictions without inventing arbitrary numeric pass/fail gates, plus any decision or feedback needed from the advisor.
 7. **References** (`references`, if citations are used) and **Appendix**
    (`\appendix`, optional backup derivations, full ablation grids, extra checks).
    Whenever the report introduces any newly added external model (backbone,

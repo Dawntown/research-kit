@@ -15,16 +15,17 @@ datasets/<name>/
 └── processed/<version>/    data used by experiments, gitignored
 ideas/<slug>/
 ├── idea.md
-├── environment.yml         one per idea
-├── exp-NN/                 plan.md, run.sh, runner.py, run.py, result.md
+├── environment.yml         optional: only when dependencies conflict with root environment.yml
+├── exp-NN/                 plan.md, run.sh, runner.py, run.py, collect.ipynb, result.md
 │   ├── config/<slug>.yaml   named parameter sets; default.yaml is the default
-│   ├── lib/                library code: the modules run.py imports
+│   ├── lib/                library code: modules imported directly via `from lib import ...`
 │   ├── figs/               tracked: one table and its figure per panel
 │   └── logs/               gitignored except .gitkeep
-├── report/                 weekly reports and talks (slides/*.pdf and figs/ gitignored)
+├── report/                 weekly reports and talks (compiled PDFs, theme copies, and figs/ gitignored)
 └── paper/                  only after the idea is verified
 tutorials/tut-<slug>/       tutorials for external tools, one folder per tool
-templates/                  idea.md, plan.md, result.md, run.sh, runner.py, run.py, config/default.yaml
+templates/                  idea.md, plan.md, result.md, run.sh, runner.py, run.py, collect.ipynb, config/default.yaml
+environment.yml             main project environment (named <project-slug>)
 inbox.md
 ```
 
@@ -65,8 +66,9 @@ Create a file or folder only when its stage starts. What exists shows the stage 
 
 ## Quality Check
 
-- [ ] `plan.md` predates the run and the result has a claim level.
-- [ ] `result.md` has command, data version, environment and decision.
+- [ ] `plan.md` predates the run, avoids arbitrary numeric threshold gates, uses the appropriate baseline tier (starting from a principled null baseline), and defines metrics plus intuitive meaning before reporting numbers.
+- [ ] `result.md` has command, data version, `envs/<env-name>`, seeds/splits, and decision.
+- [ ] Empirical results pair scalar metrics (evaluated across multiple seeds or splits where applicable) with intuitive visualizations on raw or minimally processed data (including UMAP / t-SNE / latent projections where informative).
 - [ ] No data files outside `raw/` or `processed/`.
 - [ ] Changed preprocessing has a new version, not an edit.
 - [ ] No result is reported that was not actually run.
@@ -81,5 +83,5 @@ Create a file or folder only when its stage starts. What exists shows the stage 
 - [ ] `run.sh` runs both as `bash run.sh` and as `sbatch run.sh`, parameters live in `exp-NN/config/<slug>.yaml`, and science is only in `run.py`.
 - [ ] Functions are promoted into shared code only on explicit user request; otherwise reusable candidates are only reported.
 - [ ] `result.md` contains the numbers the decision rests on, not just a pointer to `logs/`.
-- [ ] A standard operation calls its library, not a hand-rolled version, and the package is in `environment.yml`.
+- [ ] Dependencies live in root `environment.yml` (or `ideas/<slug>/environment.yml` only on incompatibility), and a standard operation calls its library rather than a hand-rolled version.
 - [ ] Figures use a `plotoolkits` style and a named palette.

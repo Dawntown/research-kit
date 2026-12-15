@@ -1,6 +1,5 @@
 % !TeX program = pdflatex
 % !BIB program = biber
-% !BIB options = --input-directory=../../../.. "%DOCFILE%"
 % Flash talk: @@TITLE@@  (@@SHORT@@)
 % Self-contained: produces the full deck on its own, no shared preamble needed.
 % Compile here: pdflatex <deck.tex>; biber <deck>; pdflatex <deck.tex> (twice).
@@ -120,8 +119,8 @@
 }
 
 %%%%%%%%%%%%%%%%%%%  meta info   %%%%%%%%%%%%%%%%%%%%%
-\author[@@AUTHOR@@]{@@AUTHOR@@}
-\institute[STA, CUHK]{Department of Statistics and Data Science,\\ The Chinese University of Hong Kong}
+\author[@@SHORTAUTHOR@@]{@@AUTHOR@@}
+\institute[@@SHORTINSTITUTE@@]{@@INSTITUTE@@}
 \title[@@SHORTTITLE@@]{@@TITLE@@}
 \subtitle{@@SUBTITLE@@}
 \date{\today}

@@ -90,6 +90,11 @@
 \renewcommand*{\bibfont}{\footnotesize}
 \setbeamertemplate{bibliography item}{}
 
+% --- parameter colouring in equations ----------------------------------------
+% \paramp = learned / free parameters (purple); \paramy = estimated quantity (gold)
+\newcommand{\paramp}[1]{\textcolor{cuhkpurple}{#1}}
+\newcommand{\paramy}[1]{\textcolor{cuhkgold}{#1}}
+
 % --- restrained claim and caveat blocks --------------------------------------
 % goldvertblock = the single take-away claim of this frame
 % bluevertblock = scope boundary, assumption, or caveat
@@ -233,37 +238,22 @@
 \end{frame}
 
 % ===========================================================================
-% SECTION 4 - Experimental Results (one claim per slide; side-by-side figure/table)
-% Duplicate this frame for each distinct result rather than crowding one slide.
+% SECTION 4 - Experimental Results (one claim per slide; on-demand layout)
+% Use a single plot, a single compact table, or side-by-side panels/table only
+% when direct comparison requires it. Define metrics before reporting numbers.
 % ===========================================================================
 % Evidence: @@experiment dir, figure script, and saved table CSV/JSON@@
 % Frame: result-1
 \begin{frame}{@@T_RESULT_1@@}
-  \begin{columns}[c,onlytextwidth]
-    \column{0.54\textwidth}
-      \centering
-      \figph[width=\linewidth,height=5.0cm,keepaspectratio]{@@result1_fig.pdf@@}{@@Primary empirical figure for Result 1@@}
-    \column{0.43\textwidth}
-      \small
-      \textbf{@@Quantitative summary@@}\par\smallskip
-      \renewcommand{\arraystretch}{1.15}
-      \begin{tabular}{@{}lrr@{}}\toprule
-        Method & Metric A & Metric B \\\midrule
-        @@Baseline@@ & @@v1@@ & @@v2@@ \\
-        @@Ours@@ & @@v3@@ & @@v4@@ \\\bottomrule
-      \end{tabular}
-      \medskip
-      \begin{itemize}
-        \item @@key comparison read directly from figure and table@@
-        \item @@main caveat or failure mode observed@@
-      \end{itemize}
-  \end{columns}
-  \slidenote{@@Seed count, statistical definition, or artifact path@@}
+  \begin{center}
+    \figph[width=0.84\linewidth,height=4.8cm,keepaspectratio]{@@result1_fig.pdf@@}{@@Intuitive raw/minimally-processed data view or empirical figure for Result 1 (use columns only when side-by-side comparison is needed)@@}
+  \end{center}
+  \slidenote{@@Metric definition (unit, direction, null anchor), seeds/splits, and artifact path@@}
 
   \vfill
 
   \begin{goldvertblock}
-    @@careful one-sentence empirical claim matching the figure and table@@
+    @@careful one-sentence empirical claim matching the figure/table@@
   \end{goldvertblock}
 \end{frame}
 
@@ -273,7 +263,7 @@
 % Frame: next-steps
 \begin{frame}{@@T_NEXT_STEPS@@}
   \begin{enumerate}
-    \item \textbf{@@Priority 1@@:} @@concrete next experiment and pass/fail check@@
+    \item \textbf{@@Priority 1@@:} @@concrete next experiment, baseline tier (null / simple / competing), and directional prediction@@
     \item \textbf{@@Priority 2@@:} @@follow-up validation or ablation@@
     \item \textbf{@@Decision needed@@:} @@specific question for advisor feedback@@
   \end{enumerate}

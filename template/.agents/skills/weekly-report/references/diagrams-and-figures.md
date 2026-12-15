@@ -42,11 +42,13 @@ Inline TikZ is allowed **only** for:
   `% Temporary conceptual TikZ placeholder` and visible label
   `[Conceptual sketch — standalone SVG/PDF pending]`, and report it at handoff.
 
-## 2. Side-by-side Figure / Table evidence on Result slides
+## 2. On-demand layout for Result slides (and side-by-side when comparing)
 
-Each empirical result slide should pair visual and tabular/quantitative evidence
-side by side so the advisor can verify both pattern and exact magnitude at a
-glance:
+Choose the cleanest layout that serves a single slide message: a single focused
+figure (such as an intuitive raw/`log1p` distribution, pred-vs-obs scatter,
+spatial map, or UMAP / t-SNE / latent-space projection), a single compact table,
+or a two-column side-by-side layout **only** when direct visual comparison
+requires placing panels or a panel and table side by side (example below):
 
 ```latex
 \begin{columns}[c,onlytextwidth]
@@ -56,10 +58,11 @@ glance:
   \column{0.40\textwidth}
     \small
     \textbf{Key metrics}\par\smallskip
+    {\scriptsize Metric A ($\uparrow$): intuitive definition (null = ...).}\par\smallskip
     \renewcommand{\arraystretch}{1.15}
     \begin{tabular}{@{}lrr@{}}\toprule
       Condition & Metric A & Metric B \\\midrule
-      Baseline & \BaseA & \BaseB \\
+      Null / Baseline & \BaseA & \BaseB \\
       Method & \OursA & \OursB \\\bottomrule
     \end{tabular}
     \medskip
@@ -71,9 +74,18 @@ glance:
 
 Guidelines:
 
-- **One primary figure + one compact table** (typically 3–6 rows, 2–4 columns).
-  If a table exceeds ~6 rows or 5 columns, extract the deciding rows for the
-  main slide and move the full table to the Appendix.
+- **One message per slide, no forced pairing**: do not force a side-by-side
+  figure + table when a single clear visual or a single compact table communicates
+  the finding more cleanly. Use two columns when comparing two views or pairing a
+  plot with its exact numeric readout directly helps interpretation.
+- **Define metrics before numbers**: before reporting values in a table, state
+  each metric's operational definition (direction $\uparrow/\downarrow$,
+  granularity, null anchor) and intuitive meaning in a shared `eval-metrics`
+  slide or in 1–2 compact lines directly above the table.
+- **Intuitive data visualization**: include visualizations on raw or minimally
+  processed data (raw/`log1p` views, pred-vs-obs scatters, spatial/trajectory
+  plots, or UMAP / t-SNE / latent projections) alongside scalar benchmarks.
+- **Compact tables**: typically 3–6 rows, 2–4 columns; move larger tables to the Appendix.
 - **No hand-typed numbers from memory**: generate numbers from saved `.csv` or
   `.json` result files into a small `values.tex` macro file (or generated `.tex`
   table fragment) via a Python script, and cite the source table in a `% Evidence:`

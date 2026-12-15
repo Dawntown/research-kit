@@ -3,6 +3,7 @@
 
 import argparse
 import datetime
+import json
 import os
 import re
 import shutil
@@ -93,7 +94,21 @@ def find_latest_previous_report(ancestors, output_path):
     return candidates[-1]
 
 
+def load_defaults():
+    """Load author and affiliation defaults rendered into assets/defaults.json if present."""
+    path = ASSETS / "defaults.json"
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except (OSError, ValueError):
+            pass
+    return {}
+
+
 def parse_args():
+    defaults = load_defaults()
     parser = argparse.ArgumentParser(
         description="Create a self-contained weekly advisor report Beamer draft and copy theme assets.",
         epilog=(
@@ -107,14 +122,17 @@ def parse_args():
     parser.add_argument("--bib", help="bibliography .bib file (auto-detected if omitted)")
     parser.add_argument("--values", help="optional scripted values .tex file (e.g. weekly_values.tex)")
     parser.add_argument("--prev-report", help="path to previous weekly report inspected for continuity")
-    parser.add_argument("--author", default="Xiaocheng Zhou", help="author name in LaTeX")
+    parser.add_argument("--author", default=defaults.get("author_name", "Xiaocheng Zhou"), help="author name in LaTeX")
     parser.add_argument("--short-author", help="short author for footline (defaults to --author)")
     parser.add_argument(
         "--institute",
-        default=r"Department of Statistics and Data Science,\\ The Chinese University of Hong Kong",
+        default=defaults.get(
+            "affiliation",
+            r"Department of Statistics and Data Science,\\ The Chinese University of Hong Kong",
+        ),
         help="institute in LaTeX",
     )
-    parser.add_argument("--short-institute", default="STA, CUHK", help="short institute for footline")
+    parser.add_argument("--short-institute", default=defaults.get("short_affiliation", "STA, CUHK"), help="short institute for footline")
     parser.add_argument("--date", default=None, help="date string in LaTeX (default: ISO week Sunday)")
     parser.add_argument("--force", action="store_true", help="overwrite an existing .tex file")
     args = parser.parse_args()

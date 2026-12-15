@@ -9,15 +9,22 @@ __pycache__
 LOCAL.md
 /ideas/*/exp-*/logs/*
 !/ideas/*/exp-*/logs/.gitkeep
+/ideas/*/exp-*/summary.*
 .venv/
 /artifacts/
 
 tutorials/*/datasets
 outputs/
-*tmp/
+tmp/
+.trellis/.runtime/
+.trellis/workspace/
 
-# Report figures and slides build artifacts
+# Report and slide build/theme artifacts (keep .tex and figure scripts tracked)
 ideas/*/report/figs/
+ideas/*/report/*.pdf
+ideas/*/report/CUHK.sty
+ideas/*/report/CUHK_SF_STAT.png
+**/slides/figs/
 **/slides/*.pdf
 **/slides/CUHK.sty
 **/slides/CUHK_SF_STAT.png

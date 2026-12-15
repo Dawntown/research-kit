@@ -1,7 +1,10 @@
 # Math Typesetting in Diagrams
 
 Keep all schematic labels consistent with `notation-and-prose.md` across
-`weekly-report` and `flash-talk-slides`.
+`weekly-report` and `flash-talk-slides` (in Beamer equations, learned parameters
+use `\paramp{}` `#750F6D` and estimated quantities use `\paramy{}` `#DDA300`; in
+diagrams, keep math rendered with MathJax or Matplotlib mathtext and optionally
+match those accents when mirroring slide equations).
 
 ## Engine Mapping
 
