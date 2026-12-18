@@ -2,30 +2,37 @@
 
 Read this before creating workflow diagrams or placing experimental evidence.
 
-## 1. Standalone SVG + PDF for big-picture workflows
+## 1. Standalone figures for big-picture workflows & local schematics
 
-Whole-project pipelines and current-report method overviews **must be drawn as
-standalone vector figures** (`.svg` for editing/portability and `.pdf` for crisp
-`pdflatex` inclusion), stored in the deck's figure directory and included via
-`\figph` or `\includegraphics`.
+Whole-project conceptual overviews, model architecture diagrams, and
+current-report method overviews **must be standalone figures** included via
+`\figph` or `\includegraphics`, rather than cramped inline Beamer TikZ.
 
-Why: inline Beamer TikZ becomes brittle, cramped, and hard to reuse across
-consecutive weekly reports or papers. A standalone script lets you update one
-highlighted module each week while keeping a consistent, publication-clean
+Why: inline Beamer TikZ becomes brittle and hard to reuse across consecutive
+weekly reports or papers. Standalone artifacts keep a clean, publication-ready
 visual vocabulary.
 
-### How to produce standalone `.svg` and `.pdf` portably
+### How to produce standalone overview & architecture figures
 
-1. **Python + `matplotlib` (works anywhere `matplotlib` is installed, no Inkscape needed)**:
-   Write a small reproducible script outside gitignored `ideas/*/report/figs/` (e.g., `report/make_figs.py` or `scripts/plot_workflow.py`) using
+1. **Model architecture & overall conceptual overview (`paper-arch-figure`)**:
+   - Write `<figdir>/<stem>.prompt.md` first, keep labels short and
+     plain-English (full equations stay in Beamer LaTeX), and generate
+     `<figdir>/<stem>.png` via the host agent's built-in image-generation skill.
+   - If the active host agent has no built-in image generator (e.g., Claude
+     Code, Cursor, ZCode, Copilot), keep `<figdir>/<stem>.prompt.md` and
+     generate `<figdir>/<stem>.svg` + `<figdir>/<stem>.pdf` via a reproducible
+     Python `matplotlib` script outside `figs/`.
+2. **Small local or equation-dense schematics (Python + `matplotlib`)**:
+   Write a small reproducible script outside gitignored `ideas/*/report/figs/`
+   (e.g., `report/make_figs.py` or `scripts/plot_workflow.py`) using
    `matplotlib.patches.FancyBboxPatch` and `FancyArrowPatch` on a clean axes
    canvas, and export both vector formats into `<figdir>`:
    ```python
-   fig.savefig(figdir / "workflow_overview.svg", bbox_inches="tight")
-   fig.savefig(figdir / "workflow_overview.pdf", bbox_inches="tight")
+   fig.savefig(figdir / "loss_flow.svg", bbox_inches="tight")
+   fig.savefig(figdir / "loss_flow.pdf", bbox_inches="tight")
    ```
-2. **Graphviz / SVG + converter** (when `dot`, `rsvg-convert`, or `inkscape` is
-   available): render directly to `.svg` and `.pdf`.
+   (When `dot`, `rsvg-convert`, or `inkscape` is available, Graphviz/SVG -> PDF
+   also works.)
 
 Keep workflow diagrams visually restrained to match the deck: clean white
 background, subtle neutral/CUHK-purple borders, crisp black text, simple arrows,
@@ -102,15 +109,16 @@ Guidelines:
 ## 3. External model architecture figures, math typography, and visual anchors
 
 1. **Skill routing (`paper-arch-figure`)**:
-   - Use `paper-arch-figure` for external model lookup/cropping and conceptual/architecture diagrams (`drawio-academic-skills` + `drawio` CLI default, or Python `matplotlib` mathtext `.svg` + `.pdf`).
+   - Use `paper-arch-figure` for external model lookup/cropping and for model architecture or overall conceptual diagrams (host agent's built-in image-generation skill -> `.png` + `.prompt.md`, or `.prompt.md` + Python `matplotlib` `.svg` + `.pdf` fallback when unavailable).
+   - Use lightweight Python `matplotlib` (`.svg` + `.pdf`) or small local inline TikZ for local visual anchors (recaps, roadmaps, compact equation/loss flows).
    - Quantitative plots from CSV/JSON tables still use `refs/myplotoolkits`.
-   - Use `diagram-design` **only when explicitly triggered by the user** for editorial result diagrams.
+   - Leave `drawio`, `drawio-academic-skills`, and `diagram-design` strictly for **explicit user invocation** only.
 2. **External model architecture lookup priority**:
    - Search local Zotero attachments and cloned repositories (`refs/<repo>/`) first.
    - Next check the original paper (arXiv/publisher HTML or PDF) or official GitHub/HuggingFace repository for an architecture figure. Save any downloaded raw figure or paper original unchanged under gitignored `refs/tmp/`, and place a clean cropped panel under the deck's `figs/` directory with a `\slidenote` citing the paper/figure and `refs/tmp/` path.
-   - If the paper/repo contains no architecture diagram (or the available panel does not match the adapted architecture cleanly), draw a crisp schematic (`.drawio` + `.pdf`/`.svg` or `.svg` + `.pdf` script) alongside `figs/`.
+   - If the paper/repo contains no architecture diagram (or the available panel does not match the adapted architecture cleanly), generate a clean schematic via `paper-arch-figure` (`.png` + `.prompt.md`, or `.svg` + `.pdf` fallback) in `figs/`.
    - Pair the diagram side-by-side with a compact 5-row spec table (`Problem`, `Architecture`, `Data`, `Loss`, `In repo`) instead of prose bullets.
-3. **Math typography in diagrams**:
-   - Never leave literal ASCII `A_b`, `C^d`, `um`, or `->` in figure boxes. Render math via Draw.io MathJax (`math=1`) or Matplotlib `$...$` mathtext matching `notation-and-prose.md` (`\mathbf{}` matrices, `\boldsymbol{}` vectors, `\mathrm{}` roman subscripts/operators, `\,\mu\mathrm{m}`, `\times`, `\rightarrow`).
+3. **Math & label typography in diagrams**:
+   - Never leave literal ASCII `A_b`, `C^d`, `um`, or `->` in figure boxes. In agent-generated `.png` architecture/conceptual figures, use short plain-English labels and keep full multi-symbol equations in adjacent Beamer LaTeX; in `matplotlib` local/fallback schematics, render math via `$...$` mathtext matching `notation-and-prose.md` (`\mathbf{}` matrices, `\boldsymbol{}` vectors, `\mathrm{}` roman subscripts/operators, `\,\mu\mathrm{m}`, `\times`, `\rightarrow`).
 4. **Visual anchors for unavoidable text-heavy frames**:
-   - Avoid multi-sentence walls of text. Whenever a conceptual frame (recap timeline, next-steps roadmap, or derivation/loss rationale) needs several points without an empirical plot, pair it with a simple box-and-arrow schematic so the core takeaway is immediately scannable.
+   - Avoid multi-sentence walls of text. Whenever a conceptual frame (recap timeline, next-steps roadmap, or derivation/loss rationale) needs several points without an empirical plot, pair it with a simple `matplotlib` box-and-arrow schematic or local TikZ anchor so the core takeaway is immediately scannable.

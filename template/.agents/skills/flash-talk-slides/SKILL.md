@@ -196,9 +196,13 @@ when extracting panels. Render a page, inspect it with the agent's image viewer,
 then crop at 200–300 dpi using normalized page coordinates.
 
 After two unsuccessful crop attempts, keep a `\figph` with the intended filename
-and panel description. Check captions temporarily to detect misplaced panels, then
-hide them unless the deck is intended to be read. Flag statistical panels whose
-numbers become illegible at the chosen width.
+and panel description. If the paper lacks an architecture or overview figure
+and the user explicitly asks to draw one instead of keeping `\figph`, route to
+`paper-arch-figure` (using the host agent's built-in image generator with a
+tracked `.prompt.md`, or `matplotlib` vector fallback when unavailable). Check
+captions temporarily to detect misplaced panels, then hide them unless the deck
+is intended to be read. Flag statistical panels whose numbers become illegible
+at the chosen width.
 
 ## 5. Compile, inspect, and audit
 

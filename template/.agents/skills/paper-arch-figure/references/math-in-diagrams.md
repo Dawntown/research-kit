@@ -1,27 +1,36 @@
-# Math Typesetting in Diagrams
+# Math & Label Typography in Diagrams
 
 Keep all schematic labels consistent with `notation-and-prose.md` across
 `weekly-report` and `flash-talk-slides` (in Beamer equations, learned parameters
-use `\paramp{}` `#750F6D` and estimated quantities use `\paramy{}` `#DDA300`; in
-diagrams, keep math rendered with MathJax or Matplotlib mathtext and optionally
-match those accents when mirroring slide equations).
+use `\paramp{}` `#750F6D` and estimated quantities use `\paramy{}` `#DDA300`;
+code-drawn local schematics render math with Matplotlib mathtext, while
+agent-generated `.png` architecture/conceptual figures use short plain-English
+labels and leave dense equations in adjacent LaTeX).
 
 ## Engine Mapping
 
-| Object | Beamer `.tex` | Draw.io (`math=1` / MathJax) | Matplotlib `$...$` mathtext |
+| Object | Beamer `.tex` | Host-Agent Image-Gen (`.png`) | Matplotlib `$...$` mathtext |
 |---|---|---|---|
-| Matrix | `\mathbf{D}_s^m` | `$\mathbf{D}_s^m$` | `r"$\mathbf{D}_s^m$"` |
-| Vector | `\bm{u}^P` | `$\boldsymbol{u}^P$` | `r"$\boldsymbol{u}^P$"` |
-| Scalar | `q_m`, `r_0`, `k` | `$q_m$`, `$r_0$`, `$k$` | `r"$q_m$"`, `r"$r_0$"`, `r"$k$"` |
-| Roman subscript | `L_{\mathrm{cross}}` | `$L_{\mathrm{cross}}$` | `r"$L_{\mathrm{cross}}$"` |
-| Greek / unit | `150.8\,\mu\text{m}` | `$150.8\,\mu\mathrm{m}$` | `r"$150.8\,\mu\mathrm{m}$"` |
-| Arrow / mult | `\rightarrow`, `\times` | `$\rightarrow$`, `$\times$` | `r"$\rightarrow$"`, `r"$\times$"` |
+| Matrix | `\mathbf{D}_s^m` | Plain name (e.g., `"Gene Matrix D"`) | `r"$\mathbf{D}_s^m$"` |
+| Vector | `\bm{u}^P` | Plain name or single symbol (`"Latent u"`) | `r"$\boldsymbol{u}^P$"` |
+| Scalar / index | `q_m`, `r_0`, `k` | Keep in slide text/equations | `r"$q_m$"`, `r"$r_0$"`, `r"$k$"` |
+| Roman subscript | `L_{\mathrm{cross}}` | Plain name (`"Cross-Modal Loss"`) | `r"$L_{\mathrm{cross}}$"` |
+| Greek / unit | `150.8\,\mu\text{m}` | Plain unit (`"150.8 um"` -> avoid; use `"150.8 μm"` or slide text) | `r"$150.8\,\mu\mathrm{m}$"` |
+| Arrow / mult | `\rightarrow`, `\times` | Drawn arrow / `"224 × 224"` | `r"$\rightarrow$"`, `r"$\times$"` |
 
-Note: Matplotlib's built-in mathtext parser does **not** support `\bm{}` or
-`\text{}` without `usetex=True`. Always use `\boldsymbol{}` and `\mathrm{}`
-inside raw strings `r"..."`.
+Notes:
+- **Host-agent image generation:** never pass literal LaTeX commands (`\mathbf{`,
+  `\boldsymbol{`, `\mathrm{}`) or raw ASCII math (`A_b`, `C^d`, `->`) into
+  image-generation prompts. Put multi-symbol equations in the slide or caption
+  and keep diagram text to short verbatim English labels.
+- **Matplotlib mathtext:** Matplotlib's built-in mathtext parser does **not**
+  support `\bm{}` or `\text{}` without `usetex=True`. Always use
+  `\boldsymbol{}` and `\mathrm{}` inside raw strings `r"..."`.
+- **Explicit-only Draw.io sessions:** if the user explicitly invokes `drawio` /
+  `drawio-academic-skills`, render math via Draw.io MathJax (`math=1`) using
+  `$\mathbf{...}$`, `$\boldsymbol{...}$`, and `$\mathrm{...}$`.
 
-## Bad vs. Good Checklist
+## Bad vs. Good Checklist (Code-Drawn & LaTeX)
 
 | Bad (Raw ASCII) | Good (Rendered Math) |
 |---|---|

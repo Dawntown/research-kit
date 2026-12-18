@@ -19,12 +19,14 @@ tmp/
 .trellis/.runtime/
 .trellis/workspace/
 
-# Report and slide build/theme artifacts (keep .tex and figure scripts tracked)
-ideas/*/report/figs/
+# Report and slide build/theme artifacts (keep .tex, figure scripts, and .prompt.md specs tracked)
+ideas/*/report/figs/*
+!ideas/*/report/figs/*.prompt.md
 ideas/*/report/*.pdf
 ideas/*/report/CUHK.sty
 ideas/*/report/CUHK_SF_STAT.png
-**/slides/figs/
+**/slides/figs/*
+!**/slides/figs/*.prompt.md
 **/slides/*.pdf
 **/slides/CUHK.sty
 **/slides/CUHK_SF_STAT.png

@@ -7,7 +7,8 @@
       "branch": "main",
       "path": "skills/drawio",
       "pinned_commit": "f284c5dfdb5e162b1cc80d18c390f8419523da0a",
-      "pinned_date": "2026-08-24T05:03:12Z"
+      "pinned_date": "2026-08-24T05:03:12Z",
+      "description_prefix": "EXPLICIT TRIGGER ONLY: Invoke ONLY when the user explicitly names drawio or /drawio. Do NOT auto-trigger for model architecture figures or overall conceptual diagrams (use paper-arch-figure instead). "
     },
     "drawio-academic-skills": {
       "type": "github_dir",
@@ -15,7 +16,8 @@
       "branch": "main",
       "path": "skills/drawio-academic-skills",
       "pinned_commit": "f284c5dfdb5e162b1cc80d18c390f8419523da0a",
-      "pinned_date": "2026-08-24T05:03:12Z"
+      "pinned_date": "2026-08-24T05:03:12Z",
+      "description_prefix": "EXPLICIT TRIGGER ONLY: Invoke ONLY when the user explicitly names drawio-academic-skills or /drawio-academic-skills. Do NOT auto-trigger for model architecture figures or overall conceptual diagrams (use paper-arch-figure instead). "
     },
     "diagram-design": {
       "type": "github_dir",
@@ -24,7 +26,7 @@
       "path": "skills/diagram-design",
       "pinned_commit": "94d1ef245b4dd71402480ec4ed4a0624b72e00e7",
       "pinned_date": "2026-12-06T17:35:32Z",
-      "description_prefix": "EXPLICIT TRIGGER ONLY: Invoke ONLY when the user explicitly names diagram-design or /diagram-design for editorial/presentation result diagrams. Do NOT auto-trigger for paper architecture figures, conceptual schematics, or workflows (use paper-arch-figure / drawio-academic-skills instead). "
+      "description_prefix": "EXPLICIT TRIGGER ONLY: Invoke ONLY when the user explicitly names diagram-design or /diagram-design for editorial/presentation result diagrams. Do NOT auto-trigger for paper architecture figures, conceptual schematics, or workflows (use paper-arch-figure instead). "
     },
     "humanizer": {
       "type": "github_file",

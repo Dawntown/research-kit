@@ -7,7 +7,7 @@ description: >-
   slides, advisor check-in deck, or synthesize recent experiment results and
   next steps into presentation slides—even if they do not name Beamer or LaTeX.
   Checks the previous weekly report for continuity, follows the strict order
-  Recap -> Method (standalone SVG/PDF big-picture diagram + core equations) ->
+  Recap -> Method (standalone big-picture conceptual/architecture figure + core equations) ->
   Data Source -> Results (on-demand figure, table, or side-by-side comparison;
   defined metrics + intuitive raw/minimally-processed data view) -> Next Steps,
   enforces one message per slide, and flags missing experiments or evidence before drafting.
@@ -40,8 +40,12 @@ working directory at the target project root for all input/output paths.
 - Compilation requires `pdflatex` and `biber` (never substitute `bibtex`).
 - Inspecting prior PDFs and rendered slides uses Poppler (`pdftotext`, `pdfinfo`,
   `pdftoppm`).
-- Standalone big-picture workflow diagrams require generating `.svg` and `.pdf`
-  (e.g., via Python `matplotlib`, Graphviz `dot`, or SVG + `rsvg-convert`/`inkscape`).
+- Big-picture conceptual overviews and model architecture diagrams route through
+  `paper-arch-figure` (host agent's built-in image-generation skill saving
+  `.png` + tracked `.prompt.md`, with `.prompt.md` + Python `matplotlib`
+  `.svg` + `.pdf` fallback when unavailable).
+- Small local schematics use reproducible Python `matplotlib` scripts exporting
+  `.svg` and `.pdf` (or small local inline TikZ).
 
 If a build or rendering tool is unavailable, complete all independent work and
 report the exact unverified step at handoff.
@@ -92,10 +96,12 @@ Audit the available material against all five required elements before drafting:
   the missing experiment first or explicitly authorize a placeholder draft.
 - **When a Non-blocking element (2 or 5) is missing**: still notify the user
   explicitly in the gap checklist, and:
-  - For a missing big-picture diagram: either generate a standalone SVG+PDF
-    workflow figure script (preferred) or temporarily insert a labelled conceptual
-    TikZ/placeholder box explicitly tagged `[CONCEPTUAL DRAFT — not fitted results]`
-    and ask the user to confirm/refine it.
+  - For a missing big-picture diagram: generate a standalone figure via
+    `paper-arch-figure` (host agent built-in image-gen `.png` + `.prompt.md`,
+    or `.prompt.md` + `matplotlib` `.svg` + `.pdf` fallback; preferred) or
+    temporarily insert a labelled conceptual TikZ/placeholder box explicitly
+    tagged `[CONCEPTUAL DRAFT — not fitted results]` and ask the user to
+    confirm/refine it.
   - For missing next steps: draft concise provisional next steps marked for
     confirmation.
 - Never invent numbers, hide unrun fits as results, or present a conceptual
@@ -132,7 +138,8 @@ writing frames. Keep the main deck in this exact narrative order:
    adapted literature method), add a dedicated Appendix background slide pairing
    a **model architecture diagram** (search local Zotero, `refs/<repo>/`, and
    the original paper / official repo first—caching downloaded originals in
-   `refs/tmp/`—or draw a standalone `.svg` + `.pdf` schematic when none exists)
+   `refs/tmp/`—or generate via `paper-arch-figure` as `.png` + `.prompt.md`,
+   with `.svg` + `.pdf` fallback, when none exists)
    side-by-side with a compact 5-row spec table covering its (1) target problem,
    (2) network architecture, (3) training data, (4) objective/loss, and
    (5) exact role/adaptation in this repo plus citation.
@@ -157,17 +164,20 @@ drafting. Follow these visual rules strictly:
 - **Footnotes for secondary notes**: move minor caveats, sample-matching details,
   abbreviations, and provenance notes into frame footnotes (`\slidenote{...}`,
   which wraps `\footnote[frame]{...}`) so the slide body stays uncluttered.
-- **Standalone SVG/PDF for big-picture workflows & conceptual schematics**:
-  use `paper-arch-figure` (defaulting conceptual/architecture drawings to
-  `drawio-academic-skills`, or a reproducible Python `matplotlib` script
-  exporting `.svg` and `.pdf` saved alongside the figures) and include the
-  `.pdf` via `\includegraphics` or `\figph`. Reserve `diagram-design` strictly
-  for explicit user invocation on editorial result diagrams, and reserve inline
-  TikZ for small, local, or temporary conceptual sketches (clearly marked if
-  provisional).
+- **Standalone big-picture conceptual & model architecture figures**:
+  use `paper-arch-figure` (defaulting to the host agent's built-in
+  image-generation skill saving `.png` + tracked `.prompt.md` inside `figs/`,
+  with `.prompt.md` + a reproducible Python `matplotlib` `.svg` + `.pdf` fallback
+  when built-in image generation is unavailable) and include via `\figph` or
+  `\includegraphics`. Keep diagram labels short and plain-English, placing
+  full equations in adjacent Beamer LaTeX. Use lightweight Python `matplotlib`
+  (`.svg` + `.pdf`) or small local inline TikZ for small local or
+  equation-dense anchors (recaps, roadmaps, 2–4 node loss flows). Leave
+  `drawio`, `drawio-academic-skills`, and `diagram-design` strictly for
+  explicit user invocation.
 - **Rendered math inside diagrams**: never emit bare ASCII `A_b`, `C^d`, `um`,
-  or `->` in diagram labels; render all math with `$...$` / MathJax matching
-  [references/notation-and-prose.md](references/notation-and-prose.md).
+  or `->` in diagram labels; follow [references/notation-and-prose.md](references/notation-and-prose.md)
+  and `paper-arch-figure` `references/math-in-diagrams.md`.
 - **No timing markers**: advisor meetings are interactive, so omit clock slots
   and total duration budgets. Keep only semantic `% Frame: <slug>` comments for
   structural auditing.
@@ -178,9 +188,9 @@ drafting. Follow these visual rules strictly:
 - **No walls of text / visual anchor**: avoid dense prose paragraphs on any
   slide by keeping bullets to one short line or using compact tables. Whenever
   multi-point prose cannot be avoided (recaps, roadmaps, derivations, external
-  model cards), include a clear schematic (retrieved source figure, standalone
-  SVG/PDF, or simple box-and-arrow diagram) so the reader grasps the slide's
-  core idea at a glance.
+  model cards), include a clear visual anchor (retrieved source figure,
+  `paper-arch-figure` standalone figure, or small `matplotlib` / box-and-arrow
+  schematic) so the reader grasps the slide's core idea at a glance.
 - **Figure axes & external-model Appendix cards**: explicitly define every plot's
   x-axis and y-axis (including tick symbols and units) on the same slide (or
   paginate to `result-Xa`/`result-Xb` while preserving one message per slide),
@@ -265,8 +275,9 @@ figures/tables, and delete the temporary PNGs after inspection.
 
 Report concisely with clickable links to generated artifacts:
 
-- Deck `.tex`, compiled `.pdf`, standalone workflow diagram (`.svg` + `.pdf`),
-  and previous report checked for continuity.
+- Deck `.tex`, compiled `.pdf`, standalone overview/architecture figure (`.png` +
+  `.prompt.md` or `.svg` + `.pdf` fallback), and previous report checked for
+  continuity.
 - Frame outline confirming the order (Recap -> Method -> Data -> Results -> Next Steps).
 - Any **Missing Experiments / Evidence** items or provisional placeholders that
   still require new runs, data, or advisor input.

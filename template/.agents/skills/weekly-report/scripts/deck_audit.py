@@ -6,8 +6,9 @@ Checks:
              data -> results -> next-steps), no legacy timing markers
   style      forbids flashy font colors (\textcolor/\color) and enlarged body
              fonts (\Large/\LARGE/\huge/\Huge) inside content frames
-  diagrams   whole-project/report method overview uses standalone SVG+PDF rather
-             than unlabelled inline TikZ
+  diagrams   whole-project/report method overview uses a standalone
+             paper-arch-figure asset (.png + .prompt.md, or .svg + .pdf fallback)
+             rather than unlabelled inline TikZ
   crowding   one-message-per-slide heuristics (excess bullets, multiple plots,
              tiny shrinkage, excessive line count)
   claims     unfilled @@...@@ placeholders and missing goldvertblock/bluevertblock
@@ -284,7 +285,7 @@ def audit_diagrams(deck, text, main_frames, appendix_frames, out):
             out.append((
                 "diagrams",
                 f"external model card '{f['title']}' lacks an architecture diagram",
-                "fetch architecture figure from the original paper/repo (cache in refs/tmp/) or draw a standalone SVG/PDF schematic",
+                "fetch architecture figure from the original paper/repo (cache in refs/tmp/) or generate via paper-arch-figure (.png + .prompt.md, or .svg + .pdf fallback)",
             ))
 
         if not any(tok in slug for tok in ("method-overview", "big-picture", "workflow", "overview")):
@@ -295,27 +296,46 @@ def audit_diagrams(deck, text, main_frames, appendix_frames, out):
             out.append((
                 "diagrams",
                 f"'{f['title']}' draws big-picture workflow with inline TikZ",
-                "draw whole-project/report workflows as standalone SVG+PDF and include via \\figph (or mark explicitly as temporary conceptual placeholder)",
+                "use a standalone paper-arch-figure asset (.png + .prompt.md, or .svg + .pdf fallback) via \\figph (or mark explicitly as temporary conceptual placeholder)",
             ))
         if not has_ext_fig and not has_tikz:
             out.append((
                 "diagrams",
                 f"'{f['title']}' has no workflow diagram",
-                "include a standalone SVG/PDF big-picture workflow diagram before equations",
+                "include a standalone big-picture conceptual/architecture diagram (.png + .prompt.md, or .svg + .pdf fallback) before equations",
             ))
 
-        # Check matching .svg companion for standalone .pdf workflow diagrams
-        for m in re.finditer(r"\\figph(?:\[[^\]]*\])?\{([^}]+\.pdf)\}", code):
+        # Check matching .prompt.md or .svg companion for standalone overview diagrams
+        fig_targets = []
+        for m in re.finditer(r"\\figph(?:\[[^\]]*\])?\{([^}]+\.(?:png|pdf|jpe?g))\}", code, re.IGNORECASE):
             target = m.group(1).strip()
-            if "@@" in target:
+            if "@@" not in target:
+                fig_targets.append((target, (base / target).resolve()))
+        for m in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+\.(?:png|pdf|jpe?g))\}", code, re.IGNORECASE):
+            target = m.group(1).strip()
+            if "@@" in target or "#1" in target or "#2" in target:
                 continue
-            pdf_path = base / target
-            svg_path = pdf_path.with_suffix(".svg")
-            if pdf_path.exists() and not svg_path.exists():
+            if target.startswith(r"\figdir/"):
+                fig_path = (base / target[len(r"\figdir/"):]).resolve()
+            elif r"\figdir" in target:
+                continue
+            else:
+                fig_path = (deck.parent / target).resolve()
+            fig_targets.append((target, fig_path))
+
+        for target, fig_path in fig_targets:
+            if not fig_path.exists():
+                continue
+            companions = (
+                fig_path.with_name(f"{fig_path.stem}.prompt.md"),
+                deck.parent / f"{fig_path.stem}.prompt.md",
+                fig_path.with_suffix(".svg"),
+            )
+            if not any(comp.exists() for comp in companions):
                 out.append((
                     "diagrams",
-                    f"workflow diagram '{target}' has no companion .svg source",
-                    f"export both .svg and .pdf beside {pdf_path.name} for editability",
+                    f"overview diagram '{target}' has no companion .prompt.md or .svg source",
+                    f"save {fig_path.stem}.prompt.md (agent image-gen) or {fig_path.stem}.svg (matplotlib fallback) beside {fig_path.name} for reproducible editing",
                 ))
 
 

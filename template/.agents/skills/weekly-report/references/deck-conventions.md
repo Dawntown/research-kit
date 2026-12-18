@@ -15,9 +15,9 @@ happened? What happens next?* Keep the main deck in this order:
    essential background or definitions needed to follow today's update, and frame
    this week's concrete objective.
 3. **Method** (`method-overview`, `method-equations`, optional `method-*`):
-   - **First**, show the **big-picture diagram** (standalone SVG/PDF) so the
-     advisor sees the whole project / report pipeline and where this week's work
-     sits.
+   - **First**, show the **big-picture diagram** (standalone `.png` + `.prompt.md`
+     via `paper-arch-figure`, or `.svg` + `.pdf` fallback) so the advisor sees
+     the whole project / report pipeline and where this week's work sits.
    - **Next**, define any non-obvious pipeline module named in the diagram (e.g.,
      a custom graph or feature construction) on its own focused slide, and
      present the **core equations** split cleanly by role (e.g., generative ODE
@@ -40,8 +40,9 @@ happened? What happens next?* Keep the main deck in this order:
    external baseline, or adapted method), include a dedicated Appendix slide
    pairing an **architecture diagram** (searched first in local Zotero,
    `refs/<repo>/`, and the original paper / official repo, caching originals in
-   `refs/tmp/`, or drawn as a standalone `.svg` + `.pdf` schematic when none
-   exists) with a compact 5-row table summarizing its (1) problem addressed,
+   `refs/tmp/`, or generated via `paper-arch-figure` as `.png` + `.prompt.md`,
+   or `.svg` + `.pdf` fallback, when none exists) with a compact 5-row table
+   summarizing its (1) problem addressed,
    (2) network architecture, (3) training data, (4) training objective/loss, and
    (5) adaptation/role in this project.
 
@@ -62,8 +63,8 @@ Every content frame carries **one claim**:
 - **Avoid walls of text**: prefer compact tables or short 1-line bullets over
   prose blocks. If a frame must convey dense concepts without empirical plots
   (e.g., recaps, roadmaps, derivations, or model cards), add a visual anchor
-  (retrieved source figure, standalone SVG/PDF, or simple box-and-arrow
-  diagram) so the slide's core takeaway is clear at a glance.
+  (retrieved source figure, `paper-arch-figure` visual, or simple `matplotlib`
+  / box-and-arrow diagram) so the slide's core takeaway is clear at a glance.
 
 ## 3. Restrained visual style
 

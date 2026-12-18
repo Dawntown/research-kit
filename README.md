@@ -6,13 +6,13 @@ Copier template and universal agent/research standards repository for initializi
 
 - `.trellis/spec/research/` — project-agnostic research workflow specs (rules 1–15).
 - `.trellis/spec/project/index.md` — starter for project-specific overrides (never overwritten on `copier update`).
-- `.agents/skills/` — canonical skills (3 project-maintained: `weekly-report`, `flash-talk-slides`, `paper-arch-figure`; 11 vendored external skills tracked in `.agents/skills/upstream-skills.json`: `drawio`, `drawio-academic-skills`, explicit-trigger `diagram-design`, `humanizer`, `humanizer-zh`, `brainstorming-research-ideas`, `hypothesis-generation`, `scientific-brainstorming`, `nature-shared`, `nature-writing`, `zotero-cli`) with relative compatibility symlinks in `.claude/skills/`, `.zcode/skills/`, and `.github/skills/`.
+- `.agents/skills/` — canonical skills (3 project-maintained: `weekly-report`, `flash-talk-slides`, `paper-arch-figure`; 11 vendored external skills tracked in `.agents/skills/upstream-skills.json`: explicit-trigger `drawio`, `drawio-academic-skills`, and `diagram-design`, plus `humanizer`, `humanizer-zh`, `brainstorming-research-ideas`, `hypothesis-generation`, `scientific-brainstorming`, `nature-shared`, `nature-writing`, `zotero-cli`) with relative compatibility symlinks in `.claude/skills/`, `.zcode/skills/`, and `.github/skills/`.
 - `.agents/hooks.json` & `.agents/hooks/trellis-adapter.py` — Antigravity lifecycle hooks for Trellis.
 - `.cursor/rules/zotero-cli.mdc` — Cursor rule for Zotero CLI.
 - `environment.yml` — single main project environment (shared across preprocessing and experiments; never overwritten on `copier update`).
 - `templates/` — experiment entrypoints (`run.sh`, `runner.py`, `run.py`, `plan.md`, `result.md`, `idea.md`, `collect.ipynb`, `config/default.yaml`).
 - `scripts/bootstrap_refs.sh` — idempotent bootstrapper for [myplotoolkits](https://github.com/Dawntown/myplotoolkits) into gitignored `refs/myplotoolkits`, plus interactive external-skill update check (`--skip-skills` to bypass).
-- `scripts/sync_skills.py` — checks vendored external skills against upstream subpath commits (`--check`, `--interactive`, `--update <name|all>`) and preserves local patches (e.g., `diagram-design` explicit-trigger guard); offline-safe.
+- `scripts/sync_skills.py` — checks vendored external skills against upstream subpath commits (`--check`, `--interactive`, `--update <name|all>`) and preserves local patches (e.g., explicit-trigger guards on `drawio`, `drawio-academic-skills`, and `diagram-design`); offline-safe.
 - `AGENTS.md` — clean project-agnostic agent entrypoint (no project-specific guardrails).
 
 ## Initialize a new research project

@@ -13,7 +13,7 @@
 %   - One message per slide; split crowded content across multiple frames.
 %   - Emphasize with \textbf{} / \emph{} only; no flashy font colors or enlarged body fonts.
 %   - Put secondary caveats and provenance details in \slidenote{...} (frame footnotes).
-%   - Whole-project / report workflow diagrams must be standalone SVG+PDF included via \figph.
+%   - Whole-project / report concept & architecture figures use standalone PNG (agent image-gen + .prompt.md) or SVG+PDF fallback via \figph.
 %   - Local/temporary conceptual sketches may use inline TikZ if clearly labelled.
 
 \documentclass[10pt,aspectratio=169]{beamer}
@@ -165,13 +165,13 @@
 \end{frame}
 
 % ===========================================================================
-% SECTION 2 - Method: Big-Picture Diagram (standalone SVG/PDF)
+% SECTION 2 - Method: Big-Picture Diagram (agent image-gen .png + .prompt.md, or .svg + .pdf fallback)
 % ===========================================================================
-% Diagram source: @@script generating standalone .svg and .pdf workflow diagram@@
+% Diagram source: @@figs/method_overview.prompt.md (or script generating fallback .svg and .pdf)@@
 % Frame: method-overview
 \begin{frame}{@@T_METHOD_OVERVIEW@@}
   \begin{center}
-    \figph[width=0.92\linewidth,height=5.0cm,keepaspectratio]{@@workflow_diagram.pdf@@}{@@Standalone SVG/PDF big-picture workflow diagram of the project and this week's method@@}
+    \figph[width=0.92\linewidth,height=5.0cm,keepaspectratio]{@@method_overview.png@@}{@@Overall conceptual / model architecture diagram of the project and this week's method@@}
   \end{center}
   \slidenote{@@Brief scope note: e.g., conceptual workflow or active module highlighted for this week@@}
 
