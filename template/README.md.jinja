@@ -13,8 +13,9 @@ Research repository initialized from `research-kit`.
    ```bash
    bash scripts/bootstrap_refs.sh
    ```
-3. Put project-specific guidelines, dataset caveats, or collaborator boundaries in `.agents/spec/project/index.md` (kept separate from the synced `.agents/spec/research/` layer).
-4. Update universal specs, templates, and skills from `research-kit`:
+3. Optionally start upstream in `surveys/<slug>/` (`templates/survey.md`) or `proposals/<slug>/` (`templates/proposal.md`) with lightweight `probes/` before promoting selected directions to `ideas/<slug>/exp-NN/`.
+4. Put project-specific guidelines, dataset caveats, or collaborator boundaries in `.agents/spec/project/index.md` (kept separate from the synced `.agents/spec/research/` layer).
+5. Update universal specs, templates, and skills from `research-kit`:
    ```bash
    uvx copier update --defaults
    ```

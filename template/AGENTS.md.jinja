@@ -1,6 +1,6 @@
 # Research Workshop — {{ project_name }}
 
-This repository validates research ideas in {{ research_domain }}. Follow `.agents/spec/research/` for all universal research work, and `.agents/spec/project/` for project-specific overrides:
+This repository supports both upstream domain framing (`surveys/`, `proposals/`, `tutorials/`, lightweight `probes/`) and downstream hypothesis validation (`ideas/`) in {{ research_domain }}. Follow `.agents/spec/research/` for all universal research work, and `.agents/spec/project/` for project-specific overrides:
 
 - `index.md` — Layout, Pre-Development Checklist, rule overview, Quality Check
 - `rigor.md` — Claim level, plan-before-run, verification, fail-loud (rules 1, 2, 3, 6)
@@ -16,7 +16,8 @@ Create a file or folder only when its stage starts. Put project-specific rules, 
 - Wiki reads require an explicit user request; wiki writes require explicit invocation of a `wiki-*` skill for that write. Apply the separate access gates in `.agents/spec/research/growth.md` rule 13 before using wiki tools or accessing the vault.
 - The end-of-session hook that asks to run `/wiki-capture` does not authorize a wiki write, and neither does a plain-text request; skip it and name the finding worth saving.
 - For paper originals and reference code, follow `.agents/spec/research/writing.md` rule 10: local Zotero first, missing originals to `refs/tmp/`, code clones to `refs/<repo>/`, and Zotero imports only on explicit user request.
-- Keep downloaded files and cloned repositories unchanged. Integrate external repositories through project-owned adapters under `.agents/spec/research/data.md` rule 15; report any limitation the adapter cannot resolve.
+- Share the single root `references.bib` across `surveys/`, `proposals/`, `tutorials/`, and `ideas/`. Keep skill outputs in-repo: route `deep-research` to `surveys/<slug>/`, `nature-paper-card` to `surveys/<slug>/cards/` or `proposals/<slug>/cards/`, and `researchwrite` directly to `proposals/<slug>/`.
+- Keep downloaded files and cloned repositories unchanged (never `pip install -e refs/<repo>`). Integrate external repositories through project-owned adapters under `.agents/spec/research/data.md` rule 15; report any limitation the adapter cannot resolve.
 
 ## Reply style
 

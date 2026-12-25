@@ -21,6 +21,14 @@ Do not invent arbitrary subjective numeric gate thresholds (such as `m(ours) - m
 2. **Simple baseline (refinement)**: Add transparent simple models (e.g., linear/ridge, kNN, nearest centroid, mean shift) to diagnose where the mechanism adds value or needs revision.
 3. **Published competing models (positioning)**: Compare against published competing methods. Comparisons at this stage may focus specifically on our method's advantage/target metrics declared in `plan.md` (if a new advantage metric emerges post-hoc, label that run `exploratory` and confirm it in a follow-up experiment or independent dataset).
 
+### Lightweight intuition & feasibility probes (`probes/`)
+
+Before committing to a formal `exp-NN/` pipeline, optional `probes/` directories are allowed inside `surveys/<slug>/`, `proposals/<slug>/`, or `ideas/<slug>/` (pre-`exp-01`) to answer fast diagnostic questions:
+
+- **Typical uses:** 1D/2D synthetic mechanism intuition, design-matrix rank/collinearity checks, minimal reproductions of an anchor baseline's failure mode, dataset modality-intersection/confounder EDA, and compute-scaling sanity checks.
+- **Form:** a single self-contained `.py` script or `.ipynb` notebook running in the root `environment.yml`, reading only from `raw/` or `datasets/*/processed/`, keeping `refs/` unmodified, and recording the question plus takeaway beside the script or in the parent `survey.md`/`proposal.md`. Exempt from `plan.md`, `config/`, `runner.py`, `run.sh`, and baseline tiers.
+- **Red line & graduation:** outputs from `probes/` are strictly capped at `descriptive` or `exploratory` claim levels and may guide framing or rule out dead ends, never verify an idea. Graduate to `ideas/<slug>/exp-NN/` as soon as you build multi-module proposed-model code (`lib/`), run multi-seed/split or hyperparameter sweeps, or report quantitative claims comparing a new method against baselines.
+
 ## Rule 3. Verified
 
 An idea is verified when all four hold:
@@ -30,7 +38,7 @@ An idea is verified when all four hold:
 3. It survives at least one control that could have made it fail.
 4. It holds on one independent dataset.
 
-Only a verified idea gets `paper/`.
+Only a verified idea gets `ideas/<slug>/paper/`. (A standalone review or perspective manuscript synthesized from a domain survey lives in `surveys/<slug>/paper/` and makes no unverified empirical method claims.)
 
 ## Rule 6. Fail loudly
 

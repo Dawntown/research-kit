@@ -1,5 +1,7 @@
 # Execution: Run Records, Launch, Cluster
 
+> Scope: Rules 5 and 8 govern formal hypothesis-validation runs in `ideas/<slug>/exp-NN/`. Lightweight diagnostic `probes/` follow the single-file contract in [rigor.md](rigor.md#rule-2-plan-before-run--progressive-baselines) (saving a backing table beside any tracked figure).
+
 ## Rule 5. Run record
 
 `exp-NN/result.md` states the command that ran, the `processed/<version>` it used, `envs/<env-name>` (from the root `environment.yml` or an idea-specific override `environment.yml`), the seed(s) or split(s) if stochastic, and the decision (continue, revise or stop) with the reason. Keep failed runs and negative results. Add the commit hash of the code that ran.

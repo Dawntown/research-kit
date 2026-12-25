@@ -12,7 +12,8 @@ Wiki access is opt-in and limited to the user's requested operation.
 
 ## Rule 14. Growth
 
-- List every idea with its status: `grep -m1 '^Status:' ideas/*/idea.md`. Keep no separate index.
-- When `ideas/` passes about 15 folders, move stopped and verified ideas to `ideas/_archive/`.
+- List every idea or candidate proposal with its status: `grep -m1 '^Status:' ideas/*/idea.md` and `grep -m1 '^Status:' proposals/*/proposal.md`. Keep no separate index (an optional `proposals/README.md` is allowed only for side-by-side comparison and shared notation across sibling candidate directions).
+- When a proposal is promoted into an experiment track, mark it `Status: promoted -> ideas/<slug>` in `proposal.md` and set `Origin: proposals/<slug>/proposal.md` in `ideas/<slug>/idea.md`.
+- When `ideas/` passes about 15 folders, move stopped and verified ideas to `ideas/_archive/`; move inactive proposals to `proposals/_archive/`.
 - Shared code is eligible for promotion to a top-level `lib/` only when a second idea needs it. Promote or extract functions into shared code only when the user explicitly requests it; otherwise, only tell the user which functions may be reusable and keep them in their current location.
 - After an idea is stopped or verified, ask whether a rule in this spec should change.

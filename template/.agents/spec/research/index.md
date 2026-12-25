@@ -1,6 +1,6 @@
 # Research Workshop Guidelines
 
-> Rules for idea validation work in this repository. Spec files, records, templates and all user-facing files (README, inbox, idea.md, plan.md, result.md, dataset READMEs) are written in English, unless the user asks for another language.
+> Rules for idea validation work in this repository. Spec files, records, templates and all user-facing files (README, inbox, survey.md, proposal.md, idea.md, plan.md, result.md, dataset READMEs) are written in English, unless the user asks for another language.
 
 ## Layout
 
@@ -13,8 +13,19 @@ datasets/<name>/
 ├── README.md               tracked: source, checks, version table
 ├── scripts/                tracked: get.sh, <version>.{py,yml,ipynb}
 └── processed/<version>/    data used by experiments, gitignored
+surveys/<slug>/             optional: domain landscape, taxonomies, gap matrix
+├── survey.md               unified notation, method/dataset taxonomy, candidate directions
+├── cards/                  single-paper deep-reading cards (anchor papers)
+├── probes/                 lightweight diagnostic/intuition scripts or notebooks
+├── figs/                   taxonomy mindmaps, concept diagrams, probe figures (+ backing tables)
+└── paper/                  only when synthesizing a standalone review/perspective manuscript
+proposals/<slug>/           optional: candidate research proposals and framing
+├── proposal.md             standalone proposal or summary alongside $researchwrite files
+├── probes/                 lightweight feasibility/identifiability checks (pre-exp-01)
+└── ...                     optional $researchwrite foundation, QA, and export files
 ideas/<slug>/
 ├── idea.md
+├── probes/                 optional: lightweight pre-exp-01 diagnostics
 ├── environment.yml         optional: only when dependencies conflict with root environment.yml
 ├── exp-NN/                 plan.md, run.sh, runner.py, run.py, collect.ipynb, result.md
 │   ├── config/<slug>.yaml   named parameter sets; default.yaml is the default
@@ -23,19 +34,23 @@ ideas/<slug>/
 │   └── logs/               gitignored except .gitkeep
 ├── report/                 weekly reports and talks (compiled PDFs, theme copies, and figs/ gitignored)
 └── paper/                  only after the idea is verified
-tutorials/tut-<slug>/       tutorials for external tools, one folder per tool
-templates/                  idea.md, plan.md, result.md, run.sh, runner.py, run.py, collect.ipynb, config/default.yaml
+tutorials/tut-<slug>/       walkthroughs and module reproductions for external tools, anchor models, or math building blocks
+templates/                  survey.md, proposal.md, idea.md, plan.md, result.md, run.sh, runner.py, run.py, collect.ipynb, config/default.yaml
 environment.yml             main project environment (named <project-slug>)
 inbox.md
 ```
 
-Create a file or folder only when its stage starts. What exists shows the stage of an idea.
+Create a file or folder only when its stage starts. What exists shows the stage of the work: hypothesis-ready projects can start directly in `ideas/<slug>/`, while broad explorations can flow `inbox.md -> surveys/<slug>/ -> proposals/<slug>/ -> ideas/<slug>/`.
 
 ## Pre-Development Checklist
 
-- Read `idea.md` and the experiment's `plan.md` before changing anything.
-- Confirm `plan.md` was written before the run it describes.
-- Confirm each `datasets/<name>/processed/<version>` the plan names exists; if not, build it with its script.
+- For formal experiments (`ideas/<slug>/exp-NN/`):
+  - Read `idea.md` and the experiment's `plan.md` before changing anything.
+  - Confirm `plan.md` was written before the run it describes.
+  - Confirm each `datasets/<name>/processed/<version>` the plan names exists; if not, build it with its script.
+- For upstream work (`surveys/`, `proposals/`, and `probes/`):
+  - Inspect anchor paper full text (and unmodified `refs/<repo>/` when claiming code behavior) before formalizing taxonomy boundaries or proposal equations.
+  - Keep `probes/` strictly diagnostic/exploratory; graduate to `ideas/<slug>/exp-NN/` before running validation sweeps or claiming method performance.
 
 ## Rules
 
@@ -85,3 +100,5 @@ Create a file or folder only when its stage starts. What exists shows the stage 
 - [ ] `result.md` contains the numbers the decision rests on, not just a pointer to `logs/`.
 - [ ] Dependencies live in root `environment.yml` (or `ideas/<slug>/environment.yml` only on incompatibility), and a standard operation calls its library rather than a hand-rolled version.
 - [ ] Figures use a `plotoolkits` style and a named palette.
+- [ ] Surveys, proposals, tutorials, and ideas share the single root `references.bib` (no sub-folder `.bib` silos), and anchor papers driving equations or failure-mode claims were inspected in full text.
+- [ ] Lightweight `probes/` carry `descriptive` or `exploratory` claim levels only and are never reported as verified benchmarks in `ideas/<slug>/paper/`.

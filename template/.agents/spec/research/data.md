@@ -12,6 +12,7 @@
 - For AnnData, state whether `X` is counts or transformed, keep raw counts in `layers["counts"]`, keep coordinates in `obsm["spatial"]`, and re-run HVG selection after `sc.concat`.
 - Before modeling, check that batch or donor is not perfectly confounded with condition.
 - Run dataset preparation scripts (`datasets/<name>/scripts/<version>.*`) in the project's main environment defined by the root `environment.yml`.
+- Upstream `surveys/`, `proposals/`, `tutorials/`, and `probes/` follow the same `raw/` / `processed/` data-location rules and root `environment.yml` requirement.
 
 ## Rule 7. Environment
 
@@ -35,7 +36,7 @@ The repository root `environment.yml` (named `<project-slug>`) is the single mai
 
 For standard single-cell, spatial and virtual-cell operations, call the community library that owns the operation. Do not hand-roll it.
 
-- Keep acquired external repositories and files unchanged. Call an external repository through a thin adapter in `exp-NN/lib/` that uses the upstream API or CLI and handles arguments, data formats and outputs without copying, reimplementing or replacing the upstream algorithm.
+- Keep acquired external repositories and files unchanged. Never run `pip install -e refs/<repo>` (editable installs write `.egg-info`/build metadata inside `refs/` and dirty the immutable checkout); import via `sys.path` in a thin adapter or install released packages in `environment.yml`. Call an external repository through a thin adapter in `exp-NN/lib/` (or a single-file wrapper inside `tutorials/` or `probes/`) that uses the upstream API or CLI and handles arguments, data formats and outputs without copying, reimplementing or replacing the upstream algorithm.
 - AnnData for data: layers, `obsm`/`varm`, `obs`/`var`, and IO via `read_h5ad` / `write_h5ad`. `anndata.concat` for joins.
 - scanpy for the standard pipeline: `pp.*` (filter, normalize, `log1p`, `highly_variable_genes`, `pca`, `neighbors`), `tl.*` (leiden, rank_genes_groups, score_genes), `pl.*` for standard plot types.
 - scipy for statistics, sparse matrices and linear algebra; pandas for tables; numpy for arrays; scikit-learn for models; matplotlib as the base of any custom panel.

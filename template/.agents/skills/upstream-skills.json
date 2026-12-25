@@ -84,6 +84,30 @@
       "pinned_commit": "35eb0bcd33a5d2239620db29dc00d825faa4d5c0",
       "pinned_date": "2026-09-14T03:02:27Z"
     },
+    "deep-research": {
+      "type": "github_dir",
+      "repo": "199-biotechnologies/claude-deep-research-skill",
+      "branch": "main",
+      "path": "",
+      "pinned_commit": "",
+      "pinned_date": "2026-05-06T17:49:06Z"
+    },
+    "nature-paper-card": {
+      "type": "github_dir",
+      "repo": "Yuan1z0825/nature-skills",
+      "branch": "main",
+      "path": "skills/nature-paper-card",
+      "pinned_commit": "",
+      "pinned_date": "2026-09-28T19:11:52Z"
+    },
+    "researchwrite": {
+      "type": "github_dir",
+      "repo": "Yuan1z0825/nature-skills",
+      "branch": "main",
+      "path": "skills/nature-proposal-writer",
+      "pinned_commit": "",
+      "pinned_date": "2026-10-01T19:18:24Z"
+    },
     "zotero-cli": {
       "type": "cli_managed",
       "update_hint": "zotero-mcp install-skill",

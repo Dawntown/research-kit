@@ -64,9 +64,15 @@ def _http_get(url, headers=None, timeout=15):
 
 def _latest_subpath_commit(repo, branch, path, headers):
     """Return (sha, iso_date, first_line_message) for latest commit touching path."""
+    norm_path = path.strip().strip("/")
+    if norm_path == ".":
+        norm_path = ""
     q_branch = urllib.parse.quote(branch, safe="")
-    q_path = urllib.parse.quote(path, safe="")
-    url = f"https://api.github.com/repos/{repo}/commits?sha={q_branch}&path={q_path}&per_page=1"
+    if norm_path:
+        q_path = urllib.parse.quote(norm_path, safe="")
+        url = f"https://api.github.com/repos/{repo}/commits?sha={q_branch}&path={q_path}&per_page=1"
+    else:
+        url = f"https://api.github.com/repos/{repo}/commits?sha={q_branch}&per_page=1"
     raw = _http_get(url, headers=headers, timeout=8)
     data = json.loads(raw.decode("utf-8"))
     if not isinstance(data, list) or not data:
@@ -164,13 +170,15 @@ def _download_tarball(repo, sha, cache_dir, tarball_cache, headers):
 
 def _extract_github_dir(archive, subpath, dest_dir):
     """Safely extract subpath from GitHub tarball into dest_dir."""
-    norm_sub = subpath.strip("/")
+    norm_sub = subpath.strip().strip("/")
+    if norm_sub == ".":
+        norm_sub = ""
     with tarfile.open(archive, "r:gz") as tf:
         members = tf.getmembers()
         if not members:
             raise RuntimeError("empty tarball")
         top = members[0].name.split("/")[0]
-        prefix = f"{top}/{norm_sub}/"
+        prefix = f"{top}/{norm_sub}/" if norm_sub else f"{top}/"
         copied = 0
         for member in members:
             if not member.name.startswith(prefix):
@@ -198,7 +206,7 @@ def _update_skill(name, entry, latest_sha, latest_date, cache_dir, tarball_cache
     """Update one external skill on disk and re-apply local patches."""
     stype = entry["type"]
     repo = entry["repo"]
-    subpath = entry["path"].strip("/")
+    subpath = entry.get("path", "").strip()
     target_dir = SKILLS_DIR / name
 
     prefix = entry.get("description_prefix", "")

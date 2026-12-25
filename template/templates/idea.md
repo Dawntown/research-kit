@@ -1,6 +1,7 @@
 # <Idea title>
 
 Status: <capture | framing | testing | verified | stopped>
+Origin: <inbox.md | proposals/<slug>/proposal.md>
 
 <!-- Keep these sections. Write concisely and concretely; preserve evidence, citations and uncertainty. -->
 

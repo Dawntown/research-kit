@@ -46,3 +46,7 @@ ideas/*/report/CUHK_SF_STAT.png
 *.snm
 *.vrb
 *.run.xml
+
+# Survey and diagram tool scratch directories
+**/.drawio-tmp/
+.licenses/
