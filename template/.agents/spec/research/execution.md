@@ -44,4 +44,4 @@ Every experiment is launched by `exp-NN/run.sh`, which must work both locally an
 
 - Run a small subset locally first. Upload code and `plan.md`, not data: rebuild `processed/` on the cluster with its scripts. Bring back only `result.md` and small outputs. Assume no scheduler until a cluster is chosen.
 - rsync the whole repo to the cluster. `refs/` travels with it because it is inside the repo but untracked, so a remote agent can read the same papers and code without any extra step.
-- With the `trellis update` tool in mind: keep machine paths, logs, `refs/` and `$ARTIFACTS` values out of this spec, because it stays portable.
+- With `copier update` in mind: keep machine paths, logs, `refs/` and `$ARTIFACTS` values out of this spec, because it stays portable across machines and repositories.

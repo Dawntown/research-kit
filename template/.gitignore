@@ -16,8 +16,6 @@ LOCAL.md
 tutorials/*/datasets
 outputs/
 tmp/
-.trellis/.runtime/
-.trellis/workspace/
 
 # Report and slide build/theme artifacts (keep .tex, figure scripts, and .prompt.md specs tracked)
 ideas/*/report/figs/*

@@ -43,6 +43,16 @@ fi
 
 echo "Quick reference for agents: refs/myplotoolkits/AI_QUICK_REFERENCE.md"
 
+if [[ -d "$REPO_ROOT/.trellis" ]]; then
+  echo "WARN: Legacy .trellis/ detected (Trellis support was removed; specs now live under .agents/spec/)." >&2
+  if [[ -d "$REPO_ROOT/.trellis/spec/project" ]]; then
+    echo "  Migrate any custom project rules into .agents/spec/project/ (inspect diff on index.md first), then remove .trellis/:" >&2
+    echo "    cp -R .trellis/spec/project/. .agents/spec/project/ && rm -rf .trellis" >&2
+  else
+    echo "  Remove obsolete .trellis/ directory when ready: rm -rf .trellis" >&2
+  fi
+fi
+
 if [[ "$SKIP_SKILLS" -eq 0 && -f "$REPO_ROOT/scripts/sync_skills.py" ]]; then
   python3 "$REPO_ROOT/scripts/sync_skills.py" --check --interactive || true
 fi

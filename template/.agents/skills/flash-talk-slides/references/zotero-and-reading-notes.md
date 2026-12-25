@@ -36,7 +36,7 @@ published versions of the same work and more than one candidate comes back:
 
 **Fallback to `refs/` and `refs/tmp/`.** If Zotero itself is missing or errors, report
 the problem first. When Zotero has no local original PDF/HTML, follow
-`.trellis/spec/research/writing.md` Rule 10: reuse a matching file in `refs/` or
+`.agents/spec/research/writing.md` Rule 10: reuse a matching file in `refs/` or
 download the primary publication/preprint PDF unchanged to `refs/tmp/<short>.pdf`.
 Pause only if no readable original text can be obtained from Zotero, `refs/`, or
 primary download. Never invent an item key or citation key.
@@ -63,7 +63,7 @@ Both artifacts carry the Zotero key:
 
 Write a reading-note draft only when the user explicitly requests one and provides
 a local `--note` destination (accessing an Obsidian Wiki vault requires explicit user
-invocation of a `wiki-*` skill under `.trellis/spec/research/growth.md` Rule 13).
+invocation of a `wiki-*` skill under `.agents/spec/research/growth.md` Rule 13).
 
 If writing a local note draft, keep YAML frontmatter structured cleanly:
 

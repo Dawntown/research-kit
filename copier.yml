@@ -7,7 +7,7 @@ _skip_if_exists:
   - inbox.md
   - references.bib
   - environment.yml
-  - ".trellis/spec/project/**"
+  - ".agents/spec/project/**"
 
 project_name:
   type: str

@@ -119,7 +119,7 @@ Keep going until `data.count` is less than `--limit`.
 
 ## Writing
 
-> Project gate: In this repository, importing items or writing notes/annotations into Zotero requires an explicit user request (`.trellis/spec/research/writing.md` Rule 10).
+> Project gate: In this repository, importing items or writing notes/annotations into Zotero requires an explicit user request (`.agents/spec/research/writing.md` Rule 10).
 
 Write commands report what they did as text under `data.text`.
 

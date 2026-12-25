@@ -53,7 +53,7 @@ affect the output:
 
 **Reading-note destination.** Only write a reading-note Markdown file when the user
 explicitly supplies a local `--note` path or requests a project-local note draft.
-Obsidian Wiki access is governed by `.trellis/spec/research/growth.md` Rule 13:
+Obsidian Wiki access is governed by `.agents/spec/research/growth.md` Rule 13:
 never auto-probe or write to a personal vault without explicit user invocation of
 a `wiki-*` skill.
 
@@ -69,7 +69,7 @@ version; ask if duplicates remain ambiguous. Check both command success and the
 returned JSON `count`/`items`; exit code 0 with no items means absent from Zotero,
 not a lookup error. If Zotero itself is unreadable or errors, report that failure
 before proceeding. When Zotero has no local original PDF/HTML, follow
-`.trellis/spec/research/writing.md` Rule 10: reuse a matching file in `refs/`, or
+`.agents/spec/research/writing.md` Rule 10: reuse a matching file in `refs/`, or
 download the primary publication/preprint PDF unchanged to `refs/tmp/<short>.pdf`
 (keep `$FIGDIR` for cropped panels, not raw paper downloads). Pause only if no
 readable original text can be obtained from Zotero, `refs/`, or primary download.
